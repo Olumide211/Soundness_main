@@ -91,7 +91,6 @@ export const Overlay: React.FC<{ modelLabel: string }> = ({ modelLabel }) => {
           </div>
         </AbsoluteFill>
       )}
-      <div style={{ position: 'absolute', right: SAFE, bottom: SAFE, fontFamily: font, fontWeight: 600, fontSize: 30, color: '#fff', opacity: 0.5 }}>@BreezeOg1</div>
     </AbsoluteFill>
   );
 };
