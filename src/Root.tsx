@@ -1,4 +1,4 @@
-const MODEL_LABEL = "Opus 5.6";
+const MODEL_LABEL = "Opus 5.5";
 
 import { Composition } from "remotion";
 import { DominoChain } from "./DominoChain";

@@ -96,22 +96,6 @@ export const Overlay: React.FC<{ frame: number; width: number; height: number; m
       </AbsoluteFill>
       {/* opening fade from black */}
       <AbsoluteFill style={{ background: "#000", opacity: fade }} />
-      {/* watermark, whole video */}
-      <div
-        style={{
-          position: "absolute",
-          right: 48,
-          bottom: 44,
-          fontFamily: font,
-          fontWeight: 500,
-          fontSize: 30,
-          letterSpacing: "0.02em",
-          color: "#ffffff",
-          opacity: 0.6,
-        }}
-      >
-        @BreezeOg1
-      </div>
     </AbsoluteFill>
   );
 };
