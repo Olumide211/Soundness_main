@@ -1,0 +1,31 @@
+{
+  "name": "domino-chain-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Domino Chain Test - Remotion + @remotion/three cinematic Rube Goldberg chain",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:9x16": "remotion render src/index.ts DominoChain9x16 out/domino-chain-9x16.mp4",
+    "render:4x5": "remotion render src/index.ts DominoChain4x5 out/domino-chain-4x5.mp4"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@remotion/cli": "^4.0.547",
+    "@remotion/three": "^4.0.547",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547",
+    "three": "^0.179.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.179.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+out/*
+!out/domino-chain-9x16.mp4
+!out/domino-chain-4x5.mp4
+scripts/dev/
+*.log
