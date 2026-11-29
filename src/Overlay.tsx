@@ -66,7 +66,7 @@ export const Overlay: React.FC<{ frame: number; width: number; height: number; m
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
           <div
             style={{
-              width: 260 * lineW,
+              width: 340 * lineW,
               height: 1.5,
               background: "linear-gradient(90deg, rgba(214,170,90,0), rgba(214,170,90,0.95), rgba(214,170,90,0))",
             }}
@@ -75,7 +75,7 @@ export const Overlay: React.FC<{ frame: number; width: number; height: number; m
             style={{
               fontFamily: font,
               fontWeight: 300,
-              fontSize: tall ? 66 : 60,
+              fontSize: tall ? 82 : 74,
               letterSpacing: "0.04em",
               color: "#f7f2ea",
               textShadow: "0 2px 30px rgba(0,0,0,0.6)",
@@ -87,7 +87,7 @@ export const Overlay: React.FC<{ frame: number; width: number; height: number; m
           </div>
           <div
             style={{
-              width: 260 * lineW,
+              width: 340 * lineW,
               height: 1.5,
               background: "linear-gradient(90deg, rgba(214,170,90,0), rgba(214,170,90,0.95), rgba(214,170,90,0))",
             }}

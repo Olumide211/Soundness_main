@@ -70,7 +70,7 @@ float hash(vec2 p) {
   return fract((p.x + p.y) * p.x);
 }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec2 px = floor(uv * res);
+  vec2 px = floor(uv * res / 2.0);
   float n = hash(px * 0.001 + vec2(seed * 0.1234, seed * 0.5678)) - 0.5;
   float lum = dot(inputColor.rgb, vec3(0.299, 0.587, 0.114));
   float amt = grain * (0.6 + 0.8 * (1.0 - lum)) ;
@@ -85,7 +85,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
         blendFunction: BlendFunction.NORMAL,
         uniforms: new Map<string, THREE.Uniform>([
           ["seed", new THREE.Uniform(0)],
-          ["grain", new THREE.Uniform(0.022)],
+          ["grain", new THREE.Uniform(0.018)],
           ["vignette", new THREE.Uniform(0.42)],
           ["res", new THREE.Uniform(new THREE.Vector2(1080, 1920))],
         ]),

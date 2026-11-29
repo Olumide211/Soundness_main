@@ -54,8 +54,8 @@ PY
   python3 scripts/qa-audio.py "$f" out/events.json | sed 's/^/  /'
   ON=$(python3 scripts/qa-audio.py "$f" out/events.json | grep "bell onset" | sed 's/.*delta \([-0-9.]*\) frames/\1/')
   python3 -c "import sys; sys.exit(0 if abs(float('$ON'))<=1.0 else 1)" && check ok "bell onset within 1 frame of striker (delta $ON)" || check no "bell onset delta $ON"
-  SD=$(ffmpeg -hide_banner -ss 26.5 -t 1.5 -i "$f" -af "silencedetect=n=-30dB:d=0.05" -vn -f null - 2>&1 | grep -o "silence_end: [0-9.]*" | head -1)
-  echo "  silencedetect(26.5-28s, -30dB): ${SD:-none} (relative to 26.5s)"
+  SD=$(ffmpeg -hide_banner -ss 26.5 -t 1.5 -i "$f" -af "silencedetect=n=-18dB:d=0.05" -vn -f null - 2>&1 | grep -o "silence_end: [0-9.]*" | head -1)
+  echo "  silencedetect(26.5-28s, -18dB, first sound above = bell): ${SD:-none} (relative to 26.5s)"
 done
 echo
 [ $FAIL = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"

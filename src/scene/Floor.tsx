@@ -45,7 +45,7 @@ export const Floor: React.FC<{ reflectionScale?: number }> = ({ reflectionScale 
       clearcoat: 1.0,
       clearcoatRoughness: 0.08,
       reflectivity: 0.45,
-      envMapIntensity: 0.35,
+      envMapIntensity: 0.06,
     });
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
@@ -60,6 +60,14 @@ uniform sampler2D tReflect;
 uniform float reflStrength;
 uniform vec2 reflTexel;
 varying vec4 vReflUv;`,
+        )
+        .replace(
+          "#include <lights_fragment_end>",
+          `#include <lights_fragment_end>
+// Tame point-light glints on the lacquer (they read as glare streaks); the
+// floor's sheen comes from the planar reflection + environment instead.
+reflectedLight.directSpecular *= 0.0;
+clearcoatSpecularDirect *= 0.0;`,
         )
         .replace(
           "#include <opaque_fragment>",
