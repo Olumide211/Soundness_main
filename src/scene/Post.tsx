@@ -99,9 +99,6 @@ export interface PostParams {
   bokeh: number;
   focusRange: number;
   bloom: number;
-  ringCenter: THREE.Vector2;
-  ringRadii: THREE.Vector4;
-  ringAmps: THREE.Vector4;
   frame: number;
 }
 
@@ -110,13 +107,12 @@ export const Post: React.FC<{ params: PostParams }> = ({ params }) => {
   const fx = useMemo(() => {
     const composer = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
     composer.addPass(new RenderPass(scene, camera));
-    const dof = new DepthOfFieldEffect(camera, { focusDistance: 3, focusRange: 1.5, bokehScale: 3, resolutionScale: 0.5 });
+    const dof = new DepthOfFieldEffect(camera, { focusDistance: 0.4, focusRange: 0.1, bokehScale: 3, resolutionScale: 0.75 });
     const rings = new RingWaveEffect();
-    const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.82, luminanceSmoothing: 0.25, intensity: 0.7, radius: 0.72 });
+    const bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, intensity: 0.6, radius: 0.7 });
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
     const grain = new GrainVignetteEffect();
     composer.addPass(new EffectPass(camera, dof));
-    composer.addPass(new EffectPass(camera, rings));
     composer.addPass(new EffectPass(camera, bloom, tone, grain));
     return { composer, dof, rings, bloom, grain };
   }, [gl, scene, camera]);
@@ -124,7 +120,6 @@ export const Post: React.FC<{ params: PostParams }> = ({ params }) => {
   useEffect(() => {
     fx.composer.setSize(size.width, size.height);
     (fx.grain.uniforms.get("res")!.value as THREE.Vector2).set(size.width, size.height);
-    fx.rings.uniforms.get("aspect")!.value = size.width / size.height;
   }, [fx, size]);
 
   useFrame(() => {
@@ -134,12 +129,8 @@ export const Post: React.FC<{ params: PostParams }> = ({ params }) => {
     fx.dof.cocMaterial.focusRange = params.focusRange;
     fx.dof.bokehScale = params.bokeh;
     fx.bloom.intensity = params.bloom;
-    (fx.rings.uniforms.get("center")!.value as THREE.Vector2).copy(params.ringCenter);
-    (fx.rings.uniforms.get("radii")!.value as THREE.Vector4).copy(params.ringRadii);
-    (fx.rings.uniforms.get("amps")!.value as THREE.Vector4).copy(params.ringAmps);
     fx.grain.uniforms.get("seed")!.value = (params.frame % 97) + 1;
     fx.composer.render();
-    gl.shadowMap.autoUpdate = true;
   }, 2);
   return null;
 };

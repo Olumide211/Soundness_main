@@ -1,7 +1,8 @@
-import { ev } from "../src/sim/timeline";
+import { ev1, contactFrame } from "../src/sim/timeline";
 import fs from "node:fs";
-const names = ["marbleStart", "marbleHitCar", "carHitBook", "bookHitsTrigger", "mousetrapSnap", "ballLaunch", "ballHitsStriker", "ballHitsBell"] as const;
 const o: Record<string, number> = {};
-for (const n of names) o[n] = ev(n).frame;
+for (let k = 0; k < 8; k++) { o["contact" + k] = ev1("contact", k).frame; o["descend" + k] = ev1("descend", k).frame; o["contactExact" + k] = contactFrame(k); }
+for (const n of ["glassShatter", "canCrush", "metalCrack", "grindStart"] as const) o[n] = ev1(n).frame;
+fs.mkdirSync("out", { recursive: true });
 fs.writeFileSync("out/events.json", JSON.stringify(o, null, 1));
-console.log(o);
+console.log(JSON.stringify(o));

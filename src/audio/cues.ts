@@ -1,204 +1,107 @@
-// Builds every sound cue from the ONE shared EVENTS array (same data that
-// drives the animation). Pure data so it can be inspected by QA scripts.
-import * as THREE from "three";
-import { EVENTS, ev, evAll, marbleAt, carAt, ballState, ChainEvent } from "../sim/timeline";
-import { cameraAt, fovFor } from "../sim/camera";
-import { FPS, TOTAL_FRAMES, clamp, mulberry32, SEED } from "../sim/util";
+// All sound cues derived from the ONE shared EVENTS array.
+import { EVENTS, ChainEvent, OBJECTS, pressure, evOf, cycleStart } from "../sim/timeline";
+import { clamp, TOTAL_FRAMES } from "../sim/util";
 
-export interface OneShot {
-  kind: "clack" | "thud" | "snap" | "bell";
-  file: string;
-  from: number; // start frame == event frame
-  volume: number;
-  rate: number;
-  trimBefore?: number;
-  fadeOutAt?: number; // frame (absolute) to start fading to silence
-  fadeOutEnd?: number;
-  count: number;
-}
-export interface LoopSeg {
-  kind: "marble" | "car" | "ball";
+export interface Cue {
   file: string;
   from: number;
-  dur: number;
+  dur?: number;
   volume: number;
   rate: number;
-  trimBefore: number; // frames into the source
-  fadeIn: number;
-  fadeOut: number;
+  fadeIn?: number;
+  fadeOut?: number;
+  tag: string;
+  effectiveRate?: number;
 }
+const SLOW_RATE = 0.6;
+const f = (n: string) => `sfx/${n}.wav`;
+export const cues: Cue[] = [];
+// In the 0.5x slow-mo windows one-shots play at ~0.6x speed (lower, heavier).
+// The 0.6x is baked into "-slow" copies (ffmpeg asetrate on the same recording)
+// because runtime resampling added ~1.5 frames of latency; onsets stay exact.
+const SLOW_BAKED = new Set(["ram-clunk", "anvil-hit", "egg-crack", "egg-squish", "rubber-squash", "crayon-snap", "glass-tension", "glass-shatter", "gummy-squish", "can-crush", "wood-splinter"]);
+const add = (e: ChainEvent, file: string, volume: number, extra: Partial<Cue> = {}) => {
+  const baked = e.slow && SLOW_BAKED.has(file) && extra.rate === undefined;
+  cues.push({
+    file: f(baked ? `${file}-slow` : file),
+    from: e.frame,
+    volume,
+    rate: baked ? 1 : e.slow && extra.rate === undefined ? SLOW_RATE : 1,
+    effectiveRate: baked ? SLOW_RATE : undefined,
+    tag: `${e.name}:${e.k}`,
+    ...extra,
+  });
+};
 
-const rnd = mulberry32(SEED + 101);
-const cam = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.03, 140);
-
-function camInfo(frame: number, pos: THREE.Vector3) {
-  const c = cameraAt(frame);
-  cam.fov = fovFor(frame, 1080 / 1920);
-  cam.position.copy(c.pos);
-  cam.lookAt(c.look);
-  cam.updateProjectionMatrix();
-  cam.updateMatrixWorld();
-  const p = pos.clone().project(cam);
-  return { dist: c.pos.distanceTo(pos), x: clamp(p.x, -1, 1) };
-}
-
-/** Group impacts that land within 2 frames of each other into one sound. */
-function group(events: ChainEvent[]): ChainEvent[][] {
-  const sorted = [...events].sort((a, b) => a.frame - b.frame);
-  const out: ChainEvent[][] = [];
-  for (const e of sorted) {
-    const g = out[out.length - 1];
-    if (g && e.frame - g[0].frame <= 2) g.push(e);
-    else out.push([e]);
+for (const e of EVENTS) {
+  const kind = OBJECTS[e.k].kind;
+  switch (e.name) {
+    case "land":
+      if (["marble", "can", "wood", "diamond"].includes(kind)) add(e, "anvil-hit", 0.08, { rate: 1.5 });
+      break;
+    case "contact": {
+      const soft = kind === "egg" || kind === "gummy" || kind === "duck";
+      if (kind !== "diamond") add(e, "ram-clunk", soft ? 0.3 : 0.48);
+      break;
+    }
+    case "eggCrack": add(e, "egg-crack", 0.75); break;
+    case "eggSquish": add(e, "egg-squish", 0.7); break;
+    case "duckSquash": add(e, "rubber-squash", 0.62); break;
+    case "duckSpring": add(e, "rubber-spring", 0.5); break;
+    case "crayonSnap": add(e, "crayon-snap", 0.65); break;
+    case "glassTension": add(e, "glass-tension", 0.55); break;
+    case "glassShatter": add(e, "glass-shatter", 0.33); break;
+    case "gummySquish": add(e, "gummy-squish", 3.2); break;
+    case "canCrush": add(e, "can-crush", 0.26); break;
+    case "canFizz": add(e, "soda-fizz", 0.45); break;
+    case "woodSplinter": add(e, "wood-splinter", 0.72); break;
+    case "diamondContact": add(e, "anvil-hit", 0.5); add(e, "ram-clunk", 0.45); break;
+    case "grindStart": {
+      const lift = evOf("lift", 7)[0].frame;
+      add(e, "metal-grind", 1.6, { dur: lift - e.frame + 10, fadeIn: 12, fadeOut: 14, rate: 0.85 });
+      break;
+    }
+    case "sparks": {
+      const lift = evOf("lift", 7)[0].frame;
+      add(e, "sparks", 0.32, { dur: Math.min(126, lift - e.frame), fadeIn: 6, fadeOut: 12 });
+      break;
+    }
+    case "metalCrack": add(e, "metal-crack", 0.74); break;
+    case "lift": add(e, "pressure-hiss", 0.32, { rate: 0.9 }); break;
+    case "sweep": add(e, "metal-grind", 0.22, { dur: 16, fadeIn: 3, fadeOut: 5, rate: 1.25 }); break;
+    default:
+      break;
   }
-  return out;
 }
 
-export const oneShots: OneShot[] = [];
-
-// --- dominoes (peg nudge quieter, every impact, lever hit) ---
+// hydraulic hum under each descent/press, pitch rising with pressure (stepwise, crossfaded)
+export interface LoopSeg { from: number; dur: number; volume: number; rate: number; trimBefore: number; fadeIn: number; fadeOut: number }
+export const humSegs: LoopSeg[] = [];
 {
-  const peg = ev("pegNudge");
-  const dom = [...evAll("dominoImpact"), ev("leverHit")];
-  const groups = group(dom);
-  const all: { g: ChainEvent[]; peg: boolean }[] = [{ g: [peg], peg: true }, ...groups.map((g) => ({ g, peg: false }))];
-  for (const { g, peg: isPeg } of all) {
-    const e = g[0];
-    const pos = e.pos ?? new THREE.Vector3();
-    const ci = camInfo(e.frame, pos);
-    const falloff = clamp(Math.pow(3.0 / Math.max(ci.dist, 0.5), 0.5), 0.5, 1.12);
-    const pan = clamp(ci.x * 0.55, -0.5, 0.5);
-    const panIdx = Math.round((pan + 0.5) * 4);
-    const rate = 0.9 + rnd() * 0.22;
-    const vary = 0.85 + rnd() * 0.3;
-    const multi = g.length > 1 ? 1.18 : 1;
-    const base = isPeg ? 0.5 : 1.2;
-    oneShots.push({
-      kind: "clack",
-      file: `sfx/domino-clack-pan${panIdx}.mp3`,
-      from: e.frame,
-      volume: base * vary * falloff * multi * (e.name === "leverHit" ? 1.1 : 1),
-      rate,
-      count: g.length,
-    });
-  }
+  const SEG = 8;
+  const XF = 4;
+  const descends = evOf("descend");
+  const lifts = evOf("lift");
+  descends.forEach((d, i) => {
+    const end = lifts[i].frame + 10;
+    let n = 0;
+    for (let s = d.frame; s < end; s += SEG) {
+      const e = Math.min(end, s + SEG);
+      const p = pressure((s + e) / 2);
+      const first = s === d.frame;
+      const last = e >= end;
+      humSegs.push({
+        from: s,
+        dur: e - s + (last ? 8 : XF),
+        volume: clamp(0.12 + 0.16 * p, 0.1, 0.3),
+        rate: clamp(0.82 + 0.4 * p, 0.8, 1.25),
+        trimBefore: 30 + ((n * 37 + i * 91) % 420),
+        fadeIn: first ? 8 : XF,
+        fadeOut: last ? 8 : XF,
+      });
+      n++;
+    }
+  });
 }
-
-// --- books (car bump, each book impact, last book onto trigger) ---
-{
-  const bookEvents = [ev("carHitBook"), ...evAll("bookImpact"), ev("bookHitsTrigger")];
-  for (const g of group(bookEvents)) {
-    const e = g[0];
-    const idx = e.name === "carHitBook" ? 0 : (e.index ?? 0) + 1;
-    const heavy = clamp(idx / 12, 0, 1);
-    const rate = e.name === "carHitBook" ? 1.06 : 1.0 - 0.15 * heavy;
-    const vol = e.name === "carHitBook" ? 0.24 : 0.44 + 0.16 * heavy;
-    oneShots.push({ kind: "thud", file: "sfx/book-thud.mp3", from: e.frame, volume: vol, rate, count: g.length });
-  }
-}
-
-// --- mousetrap (onset in the clip is ~1.6 frames in: trim 1 frame) ---
-oneShots.push({ kind: "snap", file: "sfx/mousetrap-snap.mp3", from: ev("mousetrapSnap").frame, volume: 0.74, rate: 1, trimBefore: 1, count: 1 });
-
-// --- bell: loudest, full length, faded to silence by frame 1079 ---
-oneShots.push({
-  kind: "bell",
-  file: "sfx/bell-ding.mp3",
-  from: ev("ballHitsBell").frame,
-  volume: 1.1,
-  rate: 1,
-  fadeOutAt: 985,
-  fadeOutEnd: TOTAL_FRAMES - 1,
-  count: 1,
-});
-
-// --- rolling loops: stepwise rate/volume following speed, crossfaded ---
-const SEG = 8;
-const XF = 4;
-// steady regions of the marble-roll recording (seconds), avoiding a click near 1.0s
-const MARBLE_WINDOWS = [1.3, 1.75, 3.05, 3.5, 4.0, 5.05, 5.5, 7.05];
-const CAR_WINDOWS = [0.05, 0.5, 0.95, 1.4, 1.85, 2.3];
-
-function buildLoop(
-  kind: LoopSeg["kind"],
-  file: string,
-  start: number,
-  end: number,
-  speedAt: (f: number) => number,
-  rateOf: (v: number) => number,
-  volOf: (v: number) => number,
-  windows: number[],
-  firstFade: number,
-  lastFade: number,
-): LoopSeg[] {
-  const segs: LoopSeg[] = [];
-  let k = 0;
-  for (let f = start; f < end; f += SEG) {
-    const segEnd = Math.min(end, f + SEG);
-    const mid = (f + segEnd) / 2;
-    const v = speedAt(mid);
-    const isFirst = f === start;
-    const isLast = segEnd >= end;
-    segs.push({
-      kind,
-      file,
-      from: f,
-      dur: segEnd - f + (isLast ? lastFade : XF),
-      volume: volOf(v),
-      rate: rateOf(v),
-      trimBefore: Math.round(windows[k % windows.length] * FPS),
-      fadeIn: isFirst ? firstFade : XF,
-      fadeOut: isLast ? lastFade : XF,
-    });
-    k++;
-  }
-  return segs;
-}
-
-const mStart = ev("marbleStart").frame;
-const mHit = ev("marbleHitCar").frame;
-const cHit = ev("carHitBook").frame;
-const bStart = ev("ballLaunch").frame;
-const bHit = ev("ballHitsStriker").frame;
-
-export const loopSegs: LoopSeg[] = [
-  ...buildLoop(
-    "marble",
-    "sfx/marble-roll.mp3",
-    mStart,
-    mHit,
-    (f) => marbleAt(f).speed,
-    (v) => clamp(0.82 + 0.075 * v, 0.8, 1.32),
-    (v) => clamp(0.55 + 0.18 * v, 0.55, 1.6),
-    MARBLE_WINDOWS,
-    6,
-    5,
-  ),
-  ...buildLoop(
-    "car",
-    "sfx/toy-car-roll.mp3",
-    mHit,
-    cHit,
-    (f) => carAt(f).speed,
-    (v) => clamp(0.78 + 0.2 * v, 0.8, 1.3),
-    (v) => clamp(0.35 + 0.18 * v, 0.35, 0.75),
-    CAR_WINDOWS,
-    3,
-    6,
-  ),
-  ...buildLoop(
-    "ball",
-    "sfx/marble-roll.mp3",
-    bStart,
-    bHit,
-    (f) => ballState(f).speed,
-    (v) => clamp(0.66 + 0.06 * v, 0.66, 0.76),
-    (v) => clamp(0.55 + 0.45 * v, 0.55, 1.3),
-    MARBLE_WINDOWS,
-    3,
-    3,
-  ),
-];
-
-export const ROOM_TONE = { file: "sfx/room-tone.mp3", volume: 7.5, fade: 10 };
-export { EVENTS };
+export const ROOM = { file: f("room-tone"), volume: 0.55, fade: 10 };
+export { TOTAL_FRAMES, cycleStart };

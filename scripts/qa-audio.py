@@ -1,35 +1,34 @@
-# Audio QA: per-segment peaks/RMS, loudness ordering, bell onset vs frame 810.
+# Audio QA: per-cue peaks, loudness, and sound onsets vs visual event frames.
 import subprocess, sys, json, numpy as np
 path = sys.argv[1]
+ev = json.load(open(sys.argv[2]))
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-ar", "48000", "-"], capture_output=True).stdout
 x = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2)
-mono = np.max(np.abs(x), axis=1)
+env = np.max(np.abs(x), axis=1)
 sr = 48000
-def db(v): return 20 * np.log10(max(v, 1e-9))
+db = lambda v: 20 * np.log10(max(float(v), 1e-9))
+print("overall peak %.2f dBFS, duration %.3fs" % (db(env.max()), len(x) / sr))
 def seg(f0, f1):
     a, b = int(f0 / 30 * sr), int(f1 / 30 * sr)
     s = x[a:b]
     return db(np.max(np.abs(s))), db(np.sqrt(np.mean(s ** 2)))
-ev = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
-print("overall peak %.2f dBFS, duration %.3fs" % (db(mono.max()), len(x) / sr))
-segs = {
-  "room tone (frames 12-28, nothing else)": (12, 28),
-  "dominoes 40-260": (40, 260),
-  "marble roll": (ev["marbleStart"] + 2, ev["marbleHitCar"] - 2) if ev else (280, 400),
-  "car roll": (ev["marbleHitCar"] + 6, ev["carHitBook"] - 2) if ev else (420, 530),
-  "books": (ev["carHitBook"] + 5, ev["bookHitsTrigger"] + 3) if ev else (545, 712),
-  "mousetrap": (ev["mousetrapSnap"], ev["mousetrapSnap"] + 20) if ev else (704, 724),
-  "ball roll": (ev["ballLaunch"] + 25, ev["ballHitsStriker"] - 2) if ev else (730, 800),
-  "bell": (810, 1000),
-  "tail 1070-1080": (1070, 1080),
-}
-for k, (a, b) in segs.items():
+for name, (a, b) in [("room tone only (frames 2-30)", (2, 30)), ("hum under descent (egg)", (ev["descend0"] + 4, ev["contact0"] - 1)),
+                     ("egg crack/squish", (ev["contact0"], ev["contact0"] + 20)), ("duck squash", (ev["contact1"], ev["contact1"] + 15)),
+                     ("crayon snap", (ev["contact2"], ev["contact2"] + 15)), ("glass shatter", (ev["glassShatter"], ev["glassShatter"] + 20)),
+                     ("gummy squish", (ev["contact4"], ev["contact4"] + 15)), ("can crush", (ev["contact5"], ev["contact5"] + 30)),
+                     ("wood splinter", (ev["contact6"], ev["contact6"] + 20)), ("diamond grind/strain", (ev["grindStart"] + 10, ev["metalCrack"] - 2)),
+                     ("METAL CRACK", (ev["metalCrack"], ev["metalCrack"] + 20)), ("hold (diamond)", (930, 1010)), ("tail 1070-1080", (1070, 1080))]:
     p, r = seg(a, b)
-    print("%-42s peak %6.1f dB  rms %6.1f dB" % (k, p, r))
-# bell onset: first sample after 26.5s whose envelope exceeds -20 dBFS
-a, b = int(26.5 * sr), int(28.0 * sr)
-w = mono[a:b]
-thr = 10 ** (-20 / 20)
-idx = np.argmax(w > thr)
-onset = (a + idx) / sr
-print("bell onset %.4fs = frame %.2f (visual strike frame 810 = 27.000s), delta %.2f frames" % (onset, onset * 30, onset * 30 - 810))
+    print("  %-30s peak %6.1f dB  rms %6.1f dB" % (name, p, r))
+def onset(frame, thr_db, window=(-15, 20)):
+    a = int((frame + window[0]) / 30 * sr); b = int((frame + window[1]) / 30 * sr)
+    w = env[a:b]
+    # threshold relative to the local background level before the event
+    pre = w[: int(abs(window[0]) / 30 * sr) - int(0.05 * sr)]
+    base = np.percentile(pre, 99) if len(pre) else 0
+    thr = max(10 ** (thr_db / 20), base * 2.5)
+    i = int(np.argmax(w > thr))
+    return (a + i) / sr * 30
+for key in ["glassShatter", "canCrush", "metalCrack"]:
+    on = onset(ev[key], -26)
+    print("  onset %-13s audio %.2f vs visual %d  -> delta %.2f frames" % (key, on, ev[key], on - ev[key]))

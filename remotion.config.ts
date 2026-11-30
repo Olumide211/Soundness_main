@@ -6,3 +6,4 @@ Config.setChromiumOpenGlRenderer("swangle");
 Config.setConcurrency(4);
 Config.setCodec("h264");
 Config.setPixelFormat("yuv420p");
+Config.setDelayRenderTimeoutInMilliseconds(300000);
