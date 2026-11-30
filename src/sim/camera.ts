@@ -14,7 +14,7 @@ const deg = Math.PI / 180;
 // angle plan per crush: [pre-drop/arrival, contact (low), post]
 const PLAN: { pre: Pose; contact: Pose; post: Pose; topDown?: boolean }[] = [
   // 1 egg: top-down, swoops down for the contact, back top-down for the splat
-  { pre: { az: 10, el: 80, d: 0.26, fov: 56 }, contact: { az: 8, el: 9, d: 0.5, fov: 30 }, post: { az: 0, el: 78, d: 0.26, fov: 58 }, topDown: true },
+  { pre: { az: 10, el: 80, d: 0.26, fov: 56 }, contact: { az: 8, el: 9, d: 0.5, fov: 30 }, post: { az: 0, el: 70, d: 0.27, fov: 56 }, topDown: true },
   // 2 duck: front
   { pre: { az: -6, el: 18, d: 0.78, fov: 32 }, contact: { az: 0, el: 7, d: 0.8, fov: 30 }, post: { az: 6, el: 16, d: 0.74, fov: 32 } },
   // 3 crayons: 3/4 right
@@ -22,7 +22,7 @@ const PLAN: { pre: Pose; contact: Pose; post: Pose; topDown?: boolean }[] = [
   // 4 marble: low
   { pre: { az: -24, el: 8, d: 0.34, fov: 32 }, contact: { az: -18, el: 6, d: 0.32, fov: 30 }, post: { az: -10, el: 30, d: 0.4, fov: 38 } },
   // 5 gummy: top-down
-  { pre: { az: -8, el: 80, d: 0.24, fov: 52 }, contact: { az: -12, el: 8, d: 0.44, fov: 30 }, post: { az: 0, el: 78, d: 0.25, fov: 54 }, topDown: true },
+  { pre: { az: -8, el: 80, d: 0.24, fov: 52 }, contact: { az: -12, el: 8, d: 0.44, fov: 30 }, post: { az: 0, el: 70, d: 0.26, fov: 52 }, topDown: true },
   // 6 can: 3/4 left
   { pre: { az: -40, el: 18, d: 0.78, fov: 34 }, contact: { az: -36, el: 7, d: 0.76, fov: 32 }, post: { az: -30, el: 18, d: 0.72, fov: 34 } },
   // 7 wood: low front-right
@@ -58,9 +58,9 @@ OBJECTS.forEach((o, k) => {
   if (k < 7 && !pl.topDown) KFS.push({ f: c0 + 83, pose: push(pl.contact, 0.78), k });
   if (k < 7) {
     if (pl.topDown) {
-      KFS.push({ f: c0 + 80, pose: { az: pl.post.az, el: 26, d: 0.4, fov: 36 }, k });
+      KFS.push({ f: c0 + 84, pose: { az: pl.post.az, el: 36, d: 0.38, fov: 40 }, k });
       KFS.push({ f: c0 + 92, pose: pl.post, k });
-      KFS.push({ f: c0 + 99, pose: pl.post, k });
+      KFS.push({ f: c0 + 96, pose: pl.post, k });
     } else KFS.push({ f: c0 + 94, pose: pl.post, k });
   } else {
     // diamond: strain (keep low), crack, lift, hold push-in, credit
@@ -96,19 +96,21 @@ function rawTarget(k: number, f: number): THREE.Vector3 {
 }
 /** Look target: blends from the swept-away object to the next arrival. */
 function focusPoint(f: number): THREE.Vector3 {
-  const c = cycleAt(f);
-  const t = rawTarget(c.k, f);
-  if (c.k < 7 && c.L >= 97) {
-    const w = smoothstep(97, 108, c.L);
-    t.lerp(rawTarget(c.k + 1, f), w);
+  // blend window spans the cycle boundary: previous object -> next arrival
+  for (let k = 0; k < 7; k++) {
+    const Lp = f - cycleStart(k);
+    if (Lp >= 94 && Lp < 122) {
+      const w = smoothstep(94, 122, Lp);
+      return rawTarget(k, f).lerp(rawTarget(k + 1, f), w);
+    }
   }
-  return t;
+  return rawTarget(cycleAt(f).k, f);
 }
 const tgtRaw = Array.from({ length: TOTAL_FRAMES }, (_, f) => focusPoint(f));
 const sm = (a: number[], s: number) => gaussianSmooth(a, s);
-const tx = sm(tgtRaw.map((v) => v.x), 2);
-const ty = sm(tgtRaw.map((v) => v.y), 3);
-const tz = sm(tgtRaw.map((v) => v.z), 2);
+const tx = sm(tgtRaw.map((v) => v.x), 4);
+const ty = sm(tgtRaw.map((v) => v.y), 4);
+const tz = sm(tgtRaw.map((v) => v.z), 4);
 
 const ctr = Array.from({ length: TOTAL_FRAMES }, (_, f) => {
   const c = cycleAt(f);
@@ -131,9 +133,11 @@ function constrain(p: THREE.Vector3, f: number) {
   return p;
 }
 // a spline through the sampled path (smoothed) => one unbroken CatmullRom move
-const pxs = sm(posRaw.map((v) => v.x), 2.5);
-const pys = sm(posRaw.map((v) => v.y), 2.5);
-const pzs = sm(posRaw.map((v) => v.z), 2.5);
+// constrain first, then smooth: the path bends around the ram without kinks
+posRaw.forEach((p, f) => constrain(p, f));
+const pxs = sm(posRaw.map((v) => v.x), 4);
+const pys = sm(posRaw.map((v) => v.y), 4);
+const pzs = sm(posRaw.map((v) => v.z), 4);
 const ctrl: THREE.Vector3[] = [];
 for (let f = 0; f < TOTAL_FRAMES; f += 3) ctrl.push(new THREE.Vector3(pxs[f], pys[f], pzs[f]));
 ctrl.push(new THREE.Vector3(pxs[TOTAL_FRAMES - 1], pys[TOTAL_FRAMES - 1], pzs[TOTAL_FRAMES - 1]));

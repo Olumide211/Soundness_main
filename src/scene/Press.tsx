@@ -181,8 +181,8 @@ export const Press: React.FC<{ frame: number; mats: PressMaterials }> = ({ frame
           <boxGeometry args={[0.17, 0.006, chuteLen]} />
         </mesh>
         {[-1, 1].map((s) => (
-          <mesh key={s} position={[s * 0.088, 0.03, 0]} material={mats.darkSteel} castShadow receiveShadow>
-            <boxGeometry args={[0.006, 0.07, chuteLen]} />
+          <mesh key={s} position={[s * 0.088, 0.012, 0]} material={mats.chrome} castShadow receiveShadow>
+            <boxGeometry args={[0.005, 0.03, chuteLen]} />
           </mesh>
         ))}
       </group>
