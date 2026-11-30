@@ -88,7 +88,7 @@ export function cycleLocal(k: number, frame: number) {
 // ---------------- Ram ----------------
 const DESC_S = 22; // descent start (sim-local)
 const LIFT_S = 66;
-const LIFT_E = 74;
+const LIFT_E = 88; // slow, heavy lift (fast lifts read as cuts)
 // diamond: long strain then lift
 export const DIA = { crackTau: 62, liftTau: 82, liftEndTau: 104 };
 
@@ -118,7 +118,7 @@ export function ramClearance(k: number, s: number): number {
     return lerp(o.h, o.crushTo, e);
   }
   const bottom = o.kind === "diamond" ? o.h : o.crushTo;
-  const u = smootherstep(lifting[0], lifting[1], s);
+  const u = (o.kind === "diamond" ? smootherstep : smoothstep)(lifting[0], lifting[1], s);
   return lerp(bottom, RAM_REST, u);
 }
 

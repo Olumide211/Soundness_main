@@ -55,13 +55,13 @@ OBJECTS.forEach((o, k) => {
   KFS.push({ f: c0 + 38, pose: push(pl.contact, 1.0), k });
   KFS.push({ f: c0 + CONTACT_L, pose: push(pl.contact, 0.94), k });
   KFS.push({ f: c0 + 72, pose: push(pl.contact, 0.8), k });
-  if (k < 7 && !pl.topDown) KFS.push({ f: c0 + 83, pose: push(pl.contact, 0.78), k });
+  // hold low until the ram has fully lifted clear (lift = L 81-89), then rise
+  if (k < 7) KFS.push({ f: c0 + 92, pose: { ...push(pl.contact, 1.05), el: pl.contact.el + 4 }, k });
   if (k < 7) {
     if (pl.topDown) {
-      KFS.push({ f: c0 + 84, pose: { az: pl.post.az, el: 36, d: 0.38, fov: 40 }, k });
-      KFS.push({ f: c0 + 92, pose: pl.post, k });
-      KFS.push({ f: c0 + 96, pose: pl.post, k });
-    } else KFS.push({ f: c0 + 94, pose: pl.post, k });
+      KFS.push({ f: c0 + 102, pose: { az: pl.post.az, el: 40, d: 0.36, fov: 44 }, k });
+      KFS.push({ f: c0 + 110, pose: pl.post, k });
+    } else KFS.push({ f: c0 + 108, pose: pl.post, k });
   } else {
     // diamond: strain (keep low), crack, lift, hold push-in, credit
     const crackF = frameOfSim(7, CONTACT_S + DIA.crackTau);
