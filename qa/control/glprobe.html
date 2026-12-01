@@ -1,0 +1,4 @@
+<canvas id=c width=64 height=64></canvas><script>
+const gl=document.getElementById('c').getContext('webgl2');gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+requestAnimationFrame(()=>{gl.clear(gl.COLOR_BUFFER_BIT);requestAnimationFrame(()=>{window.__ready=true;});});
+</script>

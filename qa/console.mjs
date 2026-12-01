@@ -1,0 +1,14 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const [,, query = ''] = process.argv;
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
+page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(Date.now()%100000, m.type() + ': ' + m.text().slice(0,300)); else if (m.text().startsWith('[dbg]')) console.log(Date.now()%100000, m.text()); });
+page.on('pageerror', (e) => console.log('pageerror: ' + e.message));
+await page.goto(`http://localhost:5173/?${query}`);
+await page.waitForFunction(() => window.__ready === true, null, { timeout: 600000 });
+console.log(Date.now()%100000, 'ready');
+await page.waitForTimeout(3000);
+console.log(Date.now()%100000, 'done');
+await browser.close();
