@@ -146,7 +146,7 @@ void main() {
 const COMPOSITE = `${HEAD}
 uniform sampler2D uScene; uniform sampler2D uBloom; uniform sampler2D uDof; uniform sampler2D uDepth;
 uniform float uExposure; uniform float uBloomStrength; uniform float uDofOn; uniform float uGrainT; uniform float uGrain;
-uniform vec2 uRes; uniform float uUnder; uniform vec3 uGodLight; uniform float uGodI; uniform float uVignette; uniform float uCA;
+uniform vec2 uRes; uniform float uUnder; uniform vec3 uGodLight; uniform float uGodI; uniform float uVignette; uniform float uCA; uniform float uDebugRaw;
 out vec4 o;
 vec3 aces(vec3 x) {
   const mat3 ACESIn = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
@@ -160,6 +160,13 @@ float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx 
 vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 void main() {
   vec2 uv = vUv;
+  if (uDebugRaw > 0.5) {
+    // ?debug=clip: no tonemapping, so pure magenta / cyan markers stay exactly pure
+    vec3 raw = texture(uScene, uv).rgb;
+    bool marker = (raw.r > 0.99 && raw.g < 0.01 && raw.b > 0.99) || (raw.r < 0.01 && raw.g > 0.99 && raw.b > 0.99);
+    o = vec4(marker ? raw : clamp(raw * uExposure * 4.0, 0.0, 0.9) * vec3(0.9, 0.85, 0.85), 1.0);
+    return;
+  }
   vec2 cc = uv - 0.5;
   float r2 = dot(cc, cc);
   if (uUnder > 0.5) uv += vec2(sin(uv.y * 40.0 + uGrainT * 2.0), cos(uv.x * 37.0 + uGrainT * 1.7)) * 0.0015;
@@ -174,8 +181,8 @@ void main() {
   if (uUnder > 0.5) {
     float z = min(texture(uDepth, uv).r, 400.0);
     vec3 absorb = vec3(0.45, 0.09, 0.06);
-    vec3 fogc = vec3(0.0006, 0.0026, 0.0032) * (1.0 + uGodI * 0.2);
-    col = col * exp(-absorb * z * 0.35) + fogc * (1.0 - exp(-z * 0.05));
+    vec3 fogc = vec3(0.0016, 0.0068, 0.0092) * (1.0 + uGodI * 0.2) * (0.6 + 0.8 * smoothstep(0.0, 1.0, uv.y));
+    col = col * exp(-absorb * z * 0.12) + fogc * (1.0 - exp(-z * 0.06));
     // god rays: radial march towards the light's screen position
     if (uGodI > 0.0) {
       vec2 dl = (uGodLight.xy - uv) / 24.0;
@@ -226,7 +233,7 @@ export class Pipeline {
     uScene: { value: null }, uBloom: { value: null }, uDof: { value: null }, uDepth: { value: null },
     uExposure: { value: 1 }, uBloomStrength: { value: 0.6 }, uDofOn: { value: 0 }, uGrainT: { value: 0 }, uGrain: { value: 0.03 },
     uRes: { value: new THREE.Vector2() }, uUnder: { value: 0 }, uGodLight: { value: new THREE.Vector3() }, uGodI: { value: 0 },
-    uVignette: { value: 0.35 }, uCA: { value: 0.004 },
+    uVignette: { value: 0.35 }, uCA: { value: 0.004 }, uDebugRaw: { value: 0 },
   });
   width = 1; height = 1;
   samples = 4;

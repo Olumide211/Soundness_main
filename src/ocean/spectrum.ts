@@ -34,7 +34,7 @@ export function seaParamsFor(state01: number): SeaParams {
     swellAmp: lerp(0.3, 0.55, s),
     swellPeriod: 12,
     choppiness: lerp(0.6, 1.3, Math.pow(s, 0.8)),
-    hsTarget: lerp(0.22, 3.0, Math.pow(s, 1.35)),
+    hsTarget: lerp(0.15, 3.0, Math.pow(s, 1.35)),
   };
 }
 

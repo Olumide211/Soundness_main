@@ -60,6 +60,25 @@ vec3 aurora(vec3 d) {
   }
   return acc * 0.0012 * uAurora * smoothstep(0.0, 0.12, d.y);
 }
+// cheap variant for the ocean's fog / fallback reflection (no noise octaves)
+vec3 skyColorLite(vec3 d) {
+  float alt = d.y;
+  vec3 zen = vec3(0.00045, 0.0007, 0.0015);
+  vec3 hz = hazeColor();
+  vec3 c = mix(zen, hz, exp(-max(alt, 0.0) * (9.0 - 4.0 * uHaze)));
+  c += vec3(0.0006, 0.0011, 0.0005) * exp(-pow((alt - 0.17) / 0.12, 2.0));
+  float b = asin(clamp(dot(d, uNGP), -1.0, 1.0));
+  float l = atan(dot(d, uGY), dot(d, uGC) + 1e-6);
+  c += vec3(0.85, 0.85, 0.95) * exp(-(b * b) / 0.04) * (0.35 + 1.2 * exp(-l * l * 2.0)) * 0.0022 * uStarBright * smoothstep(-0.02, 0.35, alt);
+  if (uRocket.w > 0.0) {
+    vec3 rd = uRocket.xyz - cameraPosition; float rl = length(rd);
+    float cosT = dot(d, rd / rl); float g = 0.6;
+    float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosT, 1.5);
+    c += vec3(1.0, 0.97, 0.92) * uRocket.w * (0.02 + hg) * 0.0006 * (0.3 + uHaze) * (1.0 + 600.0 / (rl + 100.0));
+  }
+  if (alt < 0.0) c = mix(c, hz * 0.6, smoothstep(0.0, -0.05, alt));
+  return c;
+}
 vec3 skyColor(vec3 d) {
   float alt = d.y;
   vec3 zen = vec3(0.00045, 0.0007, 0.0015);

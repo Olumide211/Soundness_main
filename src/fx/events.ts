@@ -113,7 +113,7 @@ export function buildEventFx(shared: Record<string, THREE.IUniform>, boats: Life
     for (let i = 0; i < mist; i++) {
       const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * radius * 1.2;
       const o = along ? along.clone().multiplyScalar((rnd() - 0.5) * len) : new THREE.Vector3();
-      spray.push(part({ x: c.x + Math.cos(a) * r + o.x, y: 1 + rnd() * up * 0.4, z: c.z + Math.sin(a) * r + o.z, t0: T + 0.3 + rnd() * 1.2, vx: Math.cos(a) * 3, vy: 2 + rnd() * 3, vz: Math.sin(a) * 3, life: 5 + 3 * rnd(), s0: 3, s1: 12 + 8 * rnd(), drag: 0.6, buoy: 9.81 * 0.97, kind: PKind.Steam, turb: 0.6, bright: 0.25 }));
+      spray.push(part({ x: c.x + Math.cos(a) * r + o.x, y: 1 + rnd() * up * 0.4, z: c.z + Math.sin(a) * r + o.z, t0: T + 0.3 + rnd() * 1.2, vx: Math.cos(a) * 3, vy: 2 + rnd() * 3, vz: Math.sin(a) * 3, life: 5 + 3 * rnd(), s0: 3, s1: 12 + 8 * rnd(), drag: 0.6, buoy: 9.81 * 0.97, kind: PKind.Smoke, turb: 0.6, bright: 0.35 }));
     }
   };
   {
@@ -242,7 +242,7 @@ export function rocketLight(rockets: RocketInfo[], T: number, out: THREE.Vector4
     if (a < 0 || a > ROCKET_CLIMB + ROCKET_BURST_LIFE + 0.5) continue;
     let I = 0;
     const p = new THREE.Vector3();
-    if (a < ROCKET_CLIMB) { I = 0.05; p.copy(r.launch).lerp(r.apex, 1 - Math.pow(1 - a / ROCKET_CLIMB, 1.6)); }
+    if (a < ROCKET_CLIMB) { I = 0.008; p.copy(r.launch).lerp(r.apex, 1 - Math.pow(1 - a / ROCKET_CLIMB, 1.6)); }
     else {
       const b = a - ROCKET_CLIMB;
       I = Math.exp(-b * 0.75) * (b < 0.08 ? b / 0.08 : 1) * (0.9 + 0.1 * Math.sin(T * 47));

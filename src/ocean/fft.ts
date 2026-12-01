@@ -218,7 +218,9 @@ export class OceanFFT {
       u.uSrc1.value = src.textures[1];
       u.uCascade.value = c;
       u.uChop.value = this.chop;
-      u.uDispScale.value = 1;
+      // the two short cascades only add sub-decimetre detail: vertical displacement kept small,
+      // slopes (normals) keep their full strength
+      u.uDispScale.value = c === 0 ? 0 : 0.45;
       this.pass.render(r, this.asmMat, this.cascades[c]);
     }
     r.setRenderTarget(prev);

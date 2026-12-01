@@ -1,7 +1,7 @@
 // Orchestrates loading (with progress), the world, the stateless timeline, cameras, UI, audio,
 // adaptive quality and the QA hooks (window.__qa).
 import * as THREE from 'three';
-import { Pipeline } from './post/pipeline';
+import { Pipeline, PARTICLE_LAYER } from './post/pipeline';
 import { Sky } from './sky/sky';
 import { makeStars } from './sky/stars';
 import { Ocean } from './ocean/ocean';
@@ -9,7 +9,7 @@ import { OceanFFT } from './ocean/fft';
 import { PlanarReflection, REFLECT_LAYER } from './ocean/reflection';
 import { buildHalfBreadthTable } from './ocean/mask';
 import { seaParamsFor } from './ocean/spectrum';
-import { setSeaState, getWaves, waterHeight } from './ocean/sampleWater';
+import { setSeaState, getWaves, waterHeight, gerstnerHeight } from './ocean/sampleWater';
 import { activeRipples, rippleSpeed, RippleSource, RIPPLE_GLSL } from './ocean/ripples';
 import { GERSTNER_GLSL } from './ocean/gerstnerShared';
 import { WAKE_GLSL, setWakeProvider, wakeEmitters, WakeEmitter } from './ocean/wakes';
@@ -31,7 +31,7 @@ import { Lifeboats } from './ship/lifeboats';
 import { makeSharedParticleUniforms, ParticleSystem } from './fx/particles';
 import { buildEventFx, rocketLight, RocketInfo } from './fx/events';
 import { Debris } from './fx/debris';
-import { Ice } from './ice/ice';
+import { Ice, DeckIce } from './ice/ice';
 import { People } from './people/people';
 import { CameraRig, CamMode } from './camera/cameraRig';
 import { UI } from './ui/ui';
@@ -74,6 +74,7 @@ export class App {
   plungePoint = new THREE.Vector3();
   debris!: Debris;
   ice!: Ice;
+  deckIce = new DeckIce();
   people!: People;
   ui!: UI;
   audio!: AudioSystem;
@@ -223,6 +224,7 @@ export class App {
     await this.progress(0.68, 'Iceberg & growlers');
     this.ice = new Ice();
     this.scene.add(this.ice.group);
+    this.ship.bow.add(this.deckIce.mesh);
     await this.progress(0.75, 'Particles, rockets, splashes');
     this.fxShared.uWaveA = u.uWaveA;
     this.fxShared.uWaveB = u.uWaveB;
@@ -248,8 +250,10 @@ export class App {
     this.scene.add(this.rocketSpot, this.rocketSpot.target, this.hemi);
     this.scene.fog = new THREE.FogExp2(0x05070a, 0.00006);
     // debug: cyan markers for buoyant sample points off the surface
-    this.cyanPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0x00ffff, size: 8, sizeAttenuation: false, toneMapped: false }));
+    this.cyanPts = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0x00ffff, size: 8, sizeAttenuation: false, toneMapped: false, fog: false, depthTest: false, depthWrite: false }));
     this.cyanPts.frustumCulled = false;
+    this.cyanPts.layers.set(PARTICLE_LAYER);
+    this.cyanPts.renderOrder = 999;
     this.scene.add(this.cyanPts);
     // ---------- UI, audio ----------
     this.audio = new AudioSystem(this.camera, this.scene);
@@ -297,7 +301,9 @@ export class App {
       this.renderFrame(0);
     } else {
       const loop = (now: number) => {
-        const dt = this.lastNow ? Math.min(0.1, (now - this.lastNow) / 1000) : 1 / 60;
+        const raw = this.lastNow ? (now - this.lastNow) / 1000 : 0;
+        const dt = raw ? Math.min(0.1, raw) : 1 / 60;
+        if (raw) this.adaptive.logFrame(raw);
         this.lastNow = now;
         this.renderFrame(dt);
         requestAnimationFrame(loop);
@@ -305,6 +311,8 @@ export class App {
       requestAnimationFrame(loop);
     }
     (window as unknown as { __app: App }).__app = this;
+    (window as unknown as { __wh: typeof waterHeight }).__wh = waterHeight;
+    (window as unknown as { __gh: typeof waterHeight }).__gh = gerstnerHeight;
     (window as unknown as { __ready: boolean }).__ready = true;
   }
 
@@ -463,6 +471,7 @@ export class App {
       c.uGodLight.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5, 0);
     }
     const debugClip = this.params.debug === 'clip';
+    c.uDebugRaw.value = debugClip ? 1 : 0;
     this.pipeline.settings.grain = debugClip ? 0 : 0.022;
     this.pipeline.settings.bloom = debugClip || new URLSearchParams(location.search).has('nobloom') ? 0 : 0.22;
     this.pipeline.settings.vignette = debugClip ? 0 : 0.35;
@@ -501,6 +510,7 @@ export class App {
       lu.uTime.value = T;
     }
     this.ice.update(T, this.camera.position);
+    this.deckIce.update(T);
     const vortex = THREE.MathUtils.smoothstep(T, timelineAt(EV.sternGone) - 1, timelineAt(EV.sternGone) + 2) * Math.exp(-Math.max(0, T - timelineAt(EV.sternGone)) / 14);
     this.debris.update(T, this.ship.bowMatrix, this.ship.sternMatrix, vortex * 1.2);
     this.people.update(T, this.ship.bowMatrix, this.ship.sternMatrix, this.boats.boats.map((b) => b.matrix));
@@ -529,7 +539,7 @@ export class App {
     this.rippleTmp.forEach((r, i) => { u.uRippleA.value[i].set(r.x, r.z, r.t0, r.amp); u.uRippleB.value[i].set(r.k, r.sigma, r.life, rippleSpeed(r.k) * 0.5); });
     wakeEmitters(T, this.wakeTmp);
     u.uWakeCount.value = this.wakeTmp.length;
-    this.wakeTmp.forEach((w, i) => { u.uWakeA.value[i].set(w.x, w.z, w.dx, w.dz); u.uWakeB.value[i].set(w.speed, w.amp, 0, 0); });
+    this.wakeTmp.forEach((w, i) => { u.uWakeA.value[i].set(w.x, w.z, w.dx, w.dz); u.uWakeB.value[i].set(w.speed, w.amp, w.s ?? 0, 0); });
     u.uBoatCount.value = this.boats.boats.length;
     this.boats.boats.forEach((b, i) => {
       u.uBoatInv.value[i].copy(b.matrix).invert();
@@ -576,7 +586,9 @@ export class App {
     // debug clip: cyan markers where a buoyant object's sample point is > 5 cm off the surface
     if (this.params.debug === 'clip') {
       const bad = this.buoyancyCheck(T, cam).bad;
-      this.cyanPts.geometry.setFromPoints(bad);
+      // a fresh geometry each frame (the number of failing points changes)
+      this.cyanPts.geometry.dispose();
+      this.cyanPts.geometry = new THREE.BufferGeometry().setFromPoints(bad);
       this.cyanPts.visible = bad.length > 0;
     } else this.cyanPts.visible = false;
     void trimDeg;
@@ -610,7 +622,14 @@ export class App {
       buoyancy: () => { const r = this.buoyancyCheck(this.t, this.rig.active); return { bad: r.bad.length, checked: r.checked, maxDev: r.maxDev }; },
       waterReadback: (n = 64) => this.waterReadback(n),
       info: () => ({ calls: this.pipeline.info.calls, triangles: this.pipeline.info.triangles, portholes: this.lights.count, people: this.people.count, occupants: this.people.occupants, debris: this.debris.count, particles: this.fx.reduce((a, s) => a + (s.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount, 0), quality: this.qualityName }),
-      strings: () => Array.from(document.querySelectorAll('body *')).map((e) => (e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3) ? (e as HTMLElement).innerText : '')).filter(Boolean),
+      strings: () => {
+        // every visible text node exactly once
+        const out: string[] = [];
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) { const t = (n.textContent ?? '').trim(); if (t) out.push(t); }
+        for (const el of Array.from(document.querySelectorAll('[title],[aria-label],option'))) { const t = el.getAttribute('title') ?? el.getAttribute('aria-label'); if (t) out.push(t); }
+        return out;
+      },
       quality: (q: QualityName) => this.applyQuality(q),
       timeline: () => ({ T: this.t, clock: clockAt(shipSecondsAt(this.t)) }),
       cues: () => this.audio.cues.map((c) => ({ event: c.event, sfx: c.sfx, T: c.T })),

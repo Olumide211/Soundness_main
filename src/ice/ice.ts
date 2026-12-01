@@ -123,16 +123,17 @@ export class Ice {
         const x = it.pos.x + T * 0.04, z = it.pos.z;
         const d = Math.hypot(x - cam.x, z - cam.z);
         let y: number, pitch = 0, roll = 0;
-        const h = it.size * 0.7;
+        const h = it.size * 0.42;
         if (d < 400) {
           const cy = Math.cos(it.yaw), sy = Math.sin(it.yaw);
           const pts: [number, number][] = [[h, 0], [-h, 0], [0, h], [0, -h]];
           y = 0;
-          for (const [tap, w] of [[0, 0.7], [0.25, 0.3]] as const) {
-            const hs = pts.map(([lx, lz]) => waterHeight(x + lx * cy - lz * sy, z + lx * sy + lz * cy, T - tap));
+          for (const [tap, w] of [[0, 0.88], [0.06, 0.12]] as const) {
+            // offsets rotated exactly like the instance matrix (rotation about +Y by yaw)
+            const hs = pts.map(([lx, lz]) => waterHeight(x + lx * cy + lz * sy, z - lx * sy + lz * cy, T - tap));
             y += w * (hs[0] + hs[1] + hs[2] + hs[3]) / 4;
             pitch += w * Math.atan2(hs[0] - hs[1], 2 * h);
-            roll += w * Math.atan2(hs[2] - hs[3], 2 * h);
+            roll -= w * Math.atan2(hs[2] - hs[3], 2 * h);
           }
         } else y = waterHeight(x, z, T);
         q.setFromEuler(e.set(roll, it.yaw, pitch, 'YXZ'));
@@ -148,12 +149,53 @@ export class Ice {
     for (const c of this.chunks) for (const it of c.items) {
       const p = new THREE.Vector3().setFromMatrixPosition(it.matrix);
       if (p.distanceTo(cam) > 400) continue;
-      const h = it.size * 0.7;
+      const h = it.size * 0.42;
       for (const [lx, lz] of [[h, 0], [-h, 0], [0, h], [0, -h]]) {
         const v = new THREE.Vector3(lx / it.size, it.size * 0.25 / it.size, lz / it.size).applyMatrix4(it.matrix);
         out.push(v);
       }
     }
     return out;
+  }
+}
+
+// ---------------- ice shed onto the forward well deck at the strike ----------------
+import { DECK, FORECASTLE_AFT_X, FWD_WELL_AFT_X, sheer } from '../titanicSpec';
+export class DeckIce {
+  readonly mesh: THREE.InstancedMesh;
+  private items: { x: number; z0: number; z1: number; y0: number; t0: number; size: number; spin: THREE.Vector3 }[] = [];
+  constructor() {
+    const rng = stream('deck-ice');
+    const geo = icebergGeometry(new THREE.Vector3(1, 0.7, 0.8), 1, 777, false);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xd4e2ea, roughness: 0.35 });
+    const N = 36;
+    this.mesh = new THREE.InstancedMesh(geo, mat, N);
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = true;
+    this.mesh.layers.enable(REFLECT_LAYER);
+    for (let i = 0; i < N; i++) {
+      this.items.push({
+        x: FWD_WELL_AFT_X + 1.5 + rng() * (FORECASTLE_AFT_X - FWD_WELL_AFT_X - 3),
+        z0: 13.2, z1: 13.6 - (2 + rng() * 8), y0: DECK.C + 6 + rng() * 9, t0: 0.08 + rng() * 0.9,
+        size: 0.15 + Math.pow(rng(), 2) * 0.55, spin: new THREE.Vector3(rng(), rng(), rng()).normalize(),
+      });
+    }
+  }
+  /** Analytic fall (timeline seconds) from over the starboard bulwark onto the deck, then rest. */
+  update(T: number): void {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    this.items.forEach((it, i) => {
+      const a = T - it.t0;
+      const floor = DECK.C + sheer(it.x) + 0.15 + it.size * 0.3;
+      if (a < 0) { m.makeScale(0, 0, 0); this.mesh.setMatrixAt(i, m); return; }
+      const fallT = Math.sqrt((2 * (it.y0 - floor)) / 9.81);
+      const k = Math.min(1, a / fallT);
+      const y = a < fallT ? it.y0 - 0.5 * 9.81 * a * a : floor;
+      const z = it.z0 + (it.z1 - it.z0) * k;
+      q.setFromAxisAngle(it.spin, Math.min(a, fallT) * 6 + i);
+      m.compose(new THREE.Vector3(it.x, y, z), q, new THREE.Vector3(it.size, it.size, it.size));
+      this.mesh.setMatrixAt(i, m);
+    });
+    this.mesh.instanceMatrix.needsUpdate = true;
   }
 }

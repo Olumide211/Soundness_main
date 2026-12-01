@@ -60,11 +60,11 @@ export function porthLayout(): Opening[] {
   };
   const hatch = (x: number) => [112, 104, 88, -96, -108].some((h) => Math.abs(x - h) < 2.2);
   const wellGap = (x: number) => (x < FORECASTLE_AFT_X && x > FWD_WELL_AFT_X) || (x < AFT_WELL_FWD_X && x > POOP_FWD_X);
-  row('C', STEM_X - 9, STERN_X + 6, 2.05, { skip: (x) => wellGap(x) || hatch(x) });
-  row('D', STEM_X - 11, STERN_X + 8, 2.1, { skip: hatch, pairs: [52, 12] });
-  row('E', STEM_X - 13, STERN_X + 10, 1.95, { skip: hatch });
-  row('F', STEM_X - 16, STERN_X + 12, 2.0, { skip: (x) => hatch(x) || (x < 20 && x > -10) });
-  row('G', STEM_X - 18, STERN_X + 14, 2.2, { minY: 1.6, skip: (x) => (x < 72 && x > -84) || hatch(x) });
+  row('C', STEM_X - 9, STERN_X + 6, 1.45, { skip: (x) => wellGap(x) || hatch(x) });
+  row('D', STEM_X - 11, STERN_X + 8, 1.5, { skip: hatch, pairs: [52, 12] });
+  row('E', STEM_X - 13, STERN_X + 10, 1.4, { skip: hatch });
+  row('F', STEM_X - 16, STERN_X + 12, 1.5, { skip: (x) => hatch(x) || (x < 20 && x > -10) });
+  row('G', STEM_X - 18, STERN_X + 14, 1.75, { minY: 1.6, skip: (x) => (x < 72 && x > -84) || hatch(x) });
   // forecastle and poop sides (B level)
   for (const [x0, x1] of [[STEM_X - 7, FORECASTLE_AFT_X + 1], [POOP_FWD_X - 1, STERN_X + 6]]) {
     for (const side of [1, -1] as const) for (let x = x0; x > x1; x -= 2.3) add(x, DECK.B + sheer(x) + 0.75, side, 'B');

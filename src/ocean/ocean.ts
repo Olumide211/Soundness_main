@@ -82,6 +82,7 @@ ${MASK_GLSL}
 ${WAKE_GLSL}
 uniform float uWaterTime;
 uniform mat4 uProjInv;
+uniform mat4 uCamWorldF;
 uniform vec3 uCamFwd;
 uniform sampler2D uSlope0;
 uniform sampler2D uSlope1;
@@ -130,10 +131,10 @@ void main() {
   vec3 V = normalize(cameraPosition - vWorld);
   bool fromBelow = !gl_FrontFacing || cameraPosition.y < vWorld.y - 0.02;
   int dry = dryVolume(vWorld, 0.03);
-  if (dry > 0) {
-    if (uDebugClip > 0.5) { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); return; }
-    discard;
-  }
+  if (dry > 0) discard;
+  // ?debug=clip: a water fragment that survived the mask but lies inside the hull's dry volume
+  // (independent bilinear reconstruction, 8 cm margin) or inside a boat is painted magenta
+  if (uDebugClip > 0.5 && (insideHullCheck(vWorld, 0.08) || dryVolume(vWorld, 0.08) == 2)) { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); return; }
   // ---- normal: Gerstner (per-vertex) + FFT slope cascades ----
   float w0 = 0.35 * (1.0 - smoothstep(400.0, 3000.0, vDist));
   float w1 = 1.0 - smoothstep(60.0, 420.0, vDist);
@@ -172,7 +173,7 @@ void main() {
   refl /= wsum; reflA /= wsum;
   vec3 R = reflect(-V, N);
   if (R.y < 0.0) R.y = -R.y * 0.3;
-  vec3 skyR = skyColor(normalize(R));
+  vec3 skyR = skyColorLite(normalize(R));
   refl = mix(skyR, refl, clamp(reflA * 4.0, 0.0, 1.0)) ;
   refl = max(refl, skyR * (1.0 - reflA));
   // ---- star glitter: sharp stars from the star cube, jittered by sub-pixel normals ----
@@ -207,8 +208,16 @@ void main() {
   float thick = max(sceneD - vViewZ, 0.0);
   vec2 ruv = suv + N.xz * 0.02 * clamp(thick * 0.2, 0.0, 1.0);
   float sceneD2 = texture2D(uSceneDepth, ruv).r;
-  if (sceneD2 < vViewZ) ruv = suv;
-  vec3 behind = texture2D(uSceneColor, ruv).rgb;
+  if (sceneD2 < vViewZ) { ruv = suv; sceneD2 = sceneD; }
+  // only things actually below the surface may be seen through it
+  vec3 behind = vec3(0.0);
+  if (uIsOrtho < 0.5 && sceneD2 < 1e5) {
+    vec4 vr = uProjInv * vec4(ruv * 2.0 - 1.0, 1.0, 1.0);
+    vec3 dv = vr.xyz / vr.w;
+    vec3 dirW = normalize(mat3(uCamWorldF) * dv);
+    vec3 pB = cameraPosition + dirW * (sceneD2 / max(-normalize(dv).z, 0.05));
+    if (pB.y < vWorld.y - 0.05) behind = texture2D(uSceneColor, ruv).rgb;
+  }
   vec3 absorb = vec3(0.45, 0.09, 0.06);
   vec3 trans = exp(-absorb * thick * 1.2);
   vec3 deep = vec3(0.0004, 0.0016, 0.0024);
@@ -239,7 +248,7 @@ void main() {
   vec3 col = mix(water, refl, F) + spec;
 
   // ---- foam ----
-  vec2 fuv = vWorld.xz / 32.0 + vec2(uWaterTime * 0.004, uWaterTime * -0.003);
+  vec2 fuv = vWorld.xz / 14.0 + vec2(uWaterTime * 0.004, uWaterTime * -0.003);
   vec4 ft = texture2D(uFoamTex, fuv);
   vec4 ft2 = texture2D(uFoamTex, vWorld.xz / 9.0 - vec2(uWaterTime * 0.01, 0.0));
   float foam = 0.0;
@@ -252,8 +261,9 @@ void main() {
     vec3 fwd = uCamFwd;
     vec3 pScene = cameraPosition + viewDir * (sceneD / max(dot(viewDir, fwd), 0.05));
     float below = vWorld.y - pScene.y;
-    float contact = (1.0 - smoothstep(0.0, 0.9, below)) * (1.0 - smoothstep(0.0, 6.0, thick)) * step(0.0, below);
-    foam += contact * (0.55 + 0.9 * ft2.r) * 1.2;
+    float horiz = length(pScene.xz - vWorld.xz);
+    float contact = (1.0 - smoothstep(0.0, 0.9, below)) * (1.0 - smoothstep(0.4, 1.6, horiz)) * step(0.0, below);
+    foam += contact * (0.35 + 0.65 * ft2.r * (0.6 + 0.8 * ft.b)) * 1.1;
   }
   // (c) wake foam & oar swirls
   float wf = wakeFoam(vWorld.xz);
@@ -285,14 +295,16 @@ void main() {
   if (fromBelow) {
     float cosT = dot(-V, -N);
     float crit = 0.66; // cos(48.6°)
-    vec3 above = skyColor(normalize(refract(-V, N, 1.333))) * 1.2;
-    vec3 tir = vec3(0.0005, 0.002, 0.0028);
+    vec3 above = skyColorLite(normalize(refract(-V, N, 1.333))) * 1.6;
+    // the ship's lights shine down through the surface near the hull
+    above += vec3(1.0, 0.7, 0.42) * uShipGlow.w * 0.05 * exp(-glowD / 60.0);
+    vec3 tir = vec3(0.0012, 0.0045, 0.006) + vec3(0.6, 0.45, 0.3) * uShipGlow.w * 0.004 * exp(-glowD / 80.0);
     col = mix(tir, above, smoothstep(crit - 0.04, crit + 0.04, abs(cosT)));
   }
 
   // ---- distance fog & horizon haze matched to the sky ----
   float fogAmt = 1.0 - exp(-pow(vViewZ * uFogDensity, 1.4));
-  vec3 fogC = skyColor(normalize(vec3(-V.x, 0.015, -V.z)));
+  vec3 fogC = skyColorLite(normalize(vec3(-V.x, 0.015, -V.z)));
   col = mix(col, fogC, clamp(fogAmt, 0.0, 1.0));
   if (uDebugClip > 0.5) col = col * 0.25;
   col = clamp(col, 0.0, 200.0);
@@ -340,6 +352,7 @@ export class Ocean {
         uCamNear: { value: 0.1 }, uCamFar: { value: 40000 },
         uProj: { value: new THREE.Matrix4() },
         uCamFwd: { value: new THREE.Vector3() },
+        uCamWorldF: { value: new THREE.Matrix4() },
         uSeaRough: { value: 0 },
         uWhitecap: { value: 0 },
         uSSR: { value: 1 },
@@ -382,6 +395,7 @@ export class Ocean {
       const u = this.material.uniforms;
       u.uProjInv.value.copy(cam.projectionMatrixInverse);
       u.uCamWorld.value.copy(cam.matrixWorld);
+      u.uCamWorldF.value.copy(cam.matrixWorld);
       u.uProj.value.copy(cam.projectionMatrix);
       cam.getWorldDirection(u.uCamFwd.value);
       const ortho = (cam as THREE.OrthographicCamera).isOrthographicCamera ? 1 : 0;

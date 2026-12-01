@@ -347,35 +347,44 @@ export class Lifeboats {
     for (const b of this.boats) {
       if (!b.spec.lowered || T < b.T0 + 0.5) continue;
       const tr = this.track(b, T);
-      out.push({ x: tr.x, z: tr.z, dx: Math.cos(tr.yaw), dz: Math.sin(tr.yaw), speed: tr.v * (0.3 + 0.7 * tr.rowing), amp: 0.035 });
+      // the trailing wave pattern starts at the transom
+      const half = dims(b.spec.kind).length / 2 + 0.3;
+      const dx = Math.cos(tr.yaw), dz = Math.sin(tr.yaw);
+      out.push({ x: tr.x - dx * half, z: tr.z - dz * half, dx, dz, speed: tr.v * (0.3 + 0.7 * tr.rowing), amp: 0.035, s: tr.s - half });
     }
   };
 
-  /** Stateless multi-point buoyancy: plane fit over 6 hull points, low-passed over 3 time taps. */
+  /** Stateless multi-point buoyancy: least-squares plane through 6 hull-quarter points, low-passed over 3 time taps. */
   buoyancy(b: BoatState, x: number, z: number, yaw: number, T: number): { y: number; pitch: number; roll: number } {
-    const d = dims(b.spec.kind);
-    const hl = d.length * 0.42, hb = d.beam * 0.42;
+    const pts = this.localSamples(b);
     const c = Math.cos(yaw), s = Math.sin(yaw);
-    const pts: [number, number][] = [[hl, 0], [-hl, 0], [hl * 0.4, hb], [hl * 0.4, -hb], [-hl * 0.4, hb], [-hl * 0.4, -hb]];
     let y = 0, pitch = 0, roll = 0;
-    const taps = [0, 0.18, 0.36], w = [0.6, 0.27, 0.13];
+    const taps = [0, 0.05, 0.1], w = [0.85, 0.1, 0.05];
     for (let k = 0; k < 3; k++) {
       const t = T - taps[k];
-      const h = pts.map(([lx, lz]) => waterHeight(x + lx * c - lz * s, z + lx * s + lz * c, t));
-      const mean = h.reduce((a, q) => a + q, 0) / h.length;
-      y += w[k] * mean;
-      pitch += w[k] * Math.atan2(h[0] - h[1], 2 * hl);
-      roll += w[k] * Math.atan2((h[2] + h[4]) / 2 - (h[3] + h[5]) / 2, 2 * hb);
+      // plane h = a + bx·lx + bz·lz fitted in the boat frame (points are symmetric, so the normal equations decouple)
+      let sa = 0, sx = 0, sz = 0, sxx = 0, szz = 0;
+      for (const [lx, lz] of pts) {
+        const h = waterHeight(x + lx * c - lz * s, z + lx * s + lz * c, t);
+        sa += h; sx += h * lx; sz += h * lz; sxx += lx * lx; szz += lz * lz;
+      }
+      y += w[k] * sa / pts.length;
+      pitch += w[k] * Math.atan(sx / sxx);
+      // +X rotation lowers the +z (starboard) side, so higher water to starboard means negative roll
+      roll -= w[k] * Math.atan(sz / szz);
     }
     return { y, pitch, roll };
+  }
+  /** Buoyancy sample points (boat frame xz): centroids of the hull quarters plus the ends. */
+  localSamples(b: BoatState): [number, number][] {
+    const d = dims(b.spec.kind);
+    const hl = d.length * 0.2, hb = d.beam * 0.25;
+    return [[hl, 0], [-hl, 0], [hl * 0.5, hb], [hl * 0.5, -hb], [-hl * 0.5, hb], [-hl * 0.5, -hb]];
   }
 
   /** Sample points (world) for the clip test. */
   samplePoints(b: BoatState): THREE.Vector3[] {
-    const d = dims(b.spec.kind);
-    const hl = d.length * 0.42, hb = d.beam * 0.42;
-    const pts = [[hl, 0], [-hl, 0], [hl * 0.4, hb], [hl * 0.4, -hb], [-hl * 0.4, hb], [-hl * 0.4, -hb]];
-    return pts.map(([lx, lz]) => new THREE.Vector3(lx, 0, lz).applyMatrix4(b.matrix));
+    return this.localSamples(b).map(([lx, lz]) => new THREE.Vector3(lx, 0, lz).applyMatrix4(b.matrix));
   }
 
   update(S: number, T: number, bowM: THREE.Matrix4, sternM: THREE.Matrix4, camPos: THREE.Vector3): void {

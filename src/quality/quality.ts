@@ -25,12 +25,16 @@ export class AdaptiveQuality {
   private high = 0;
   enabled = true;
   frameTimes: number[] = [];
+  /** Honest wall-clock frame time log (unclamped). */
+  logFrame(rawSeconds: number): void {
+    if (rawSeconds <= 0) return;
+    this.frameTimes.push(rawSeconds * 1000);
+    if (this.frameTimes.length > 3000) this.frameTimes.shift();
+  }
   /** Returns true when the level changed. */
   tick(dt: number): boolean {
     if (!this.enabled || dt <= 0 || dt > 0.5) return false;
     const fps = 1 / dt;
-    this.frameTimes.push(dt * 1000);
-    if (this.frameTimes.length > 600) this.frameTimes.shift();
     if (fps < 55) { this.low += dt; this.high = 0; } else if (fps > 59) { this.high += dt; this.low = 0; } else { this.low = 0; this.high = 0; }
     if (this.low > 2 && this.level < 4) { this.level++; this.low = 0; return true; }
     if (this.high > 6 && this.level > 0) { this.level--; this.high = 0; return true; }

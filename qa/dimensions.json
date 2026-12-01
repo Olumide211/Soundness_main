@@ -1,0 +1,467 @@
+{
+  "rows": [
+    {
+      "name": "Length overall",
+      "spec": 269.1,
+      "measured": 269.1,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Beam (moulded)",
+      "spec": 28.2,
+      "measured": 28.2,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Draft (keel below waterline)",
+      "spec": 10.54,
+      "measured": 10.54,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Keel to boat deck (lowest)",
+      "spec": 28.2,
+      "measured": 28.22,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Keel to funnel 1 top",
+      "spec": 49.9,
+      "measured": 49.94,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 1 rake",
+      "spec": 9.46,
+      "measured": 9.4727,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "deg"
+    },
+    {
+      "name": "Funnel 1 fore-aft axis",
+      "spec": 7.47,
+      "measured": 7.47,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 1 athwartships axis",
+      "spec": 5.79,
+      "measured": 5.79,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Keel to funnel 2 top",
+      "spec": 50.3,
+      "measured": 50.34,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 2 rake",
+      "spec": 9.46,
+      "measured": 9.4496,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "deg"
+    },
+    {
+      "name": "Funnel 2 fore-aft axis",
+      "spec": 7.47,
+      "measured": 7.47,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 2 athwartships axis",
+      "spec": 5.79,
+      "measured": 5.79,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Keel to funnel 3 top",
+      "spec": 50.3,
+      "measured": 50.34,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 3 rake",
+      "spec": 9.46,
+      "measured": 9.4487,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "deg"
+    },
+    {
+      "name": "Funnel 3 fore-aft axis",
+      "spec": 7.47,
+      "measured": 7.47,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 3 athwartships axis",
+      "spec": 5.79,
+      "measured": 5.79,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Keel to funnel 4 top",
+      "spec": 49.9,
+      "measured": 49.94,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 4 rake",
+      "spec": 9.46,
+      "measured": 9.465,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "deg"
+    },
+    {
+      "name": "Funnel 4 fore-aft axis",
+      "spec": 7.47,
+      "measured": 7.47,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 4 athwartships axis",
+      "spec": 5.79,
+      "measured": 5.79,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel spacing 1-2",
+      "spec": 27.4,
+      "measured": 27.4,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel spacing 2-3",
+      "spec": 27.4,
+      "measured": 27.4,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel spacing 3-4",
+      "spec": 27.4,
+      "measured": 27.4,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Funnel 1 aft of stem",
+      "spec": 93,
+      "measured": 92.9425,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Foremast top above waterline",
+      "spec": 62.5,
+      "measured": 62.62,
+      "tol": 0.02,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Mainmast top above waterline",
+      "spec": 62.5,
+      "measured": 62.62,
+      "tol": 0.02,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Mast spacing",
+      "spec": 183,
+      "measured": 183,
+      "tol": 0.02,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Sheer rise at the stem",
+      "spec": 3.96,
+      "measured": 3.96,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Sheer rise at the stern",
+      "spec": 1.52,
+      "measured": 1.52,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "A deck height",
+      "spec": 14.78,
+      "measured": 14.78,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "B deck height",
+      "spec": 12.04,
+      "measured": 12.04,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "C deck height",
+      "spec": 9.3,
+      "measured": 9.3,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "D deck height",
+      "spec": 6.1,
+      "measured": 6.1,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "E deck height",
+      "spec": 3.35,
+      "measured": 3.35,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "F deck height",
+      "spec": 0.76,
+      "measured": 0.76,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "G deck height",
+      "spec": -1.68,
+      "measured": -1.68,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "orlop deck height",
+      "spec": -4.11,
+      "measured": -4.11,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Boat deck height",
+      "spec": 17.68,
+      "measured": 17.68,
+      "tol": 0.01,
+      "ok": true,
+      "unit": "m"
+    },
+    {
+      "name": "Lifeboat count",
+      "spec": 20,
+      "measured": 20,
+      "tol": 0,
+      "ok": true,
+      "unit": "boats"
+    },
+    {
+      "name": "Odd boats starboard / even port",
+      "spec": 1,
+      "measured": 1,
+      "tol": 0,
+      "ok": true,
+      "unit": "bool"
+    }
+  ],
+  "lifeboats": [
+    {
+      "id": "1",
+      "side": "starboard",
+      "aftOfStem": 64.5,
+      "x": 70.05,
+      "z": 11.74
+    },
+    {
+      "id": "3",
+      "side": "starboard",
+      "aftOfStem": 76,
+      "x": 58.55,
+      "z": 11.8
+    },
+    {
+      "id": "5",
+      "side": "starboard",
+      "aftOfStem": 86.5,
+      "x": 48.05,
+      "z": 11.8
+    },
+    {
+      "id": "7",
+      "side": "starboard",
+      "aftOfStem": 97,
+      "x": 37.55,
+      "z": 11.8
+    },
+    {
+      "id": "2",
+      "side": "port",
+      "aftOfStem": 64.5,
+      "x": 70.05,
+      "z": -11.74
+    },
+    {
+      "id": "4",
+      "side": "port",
+      "aftOfStem": 76,
+      "x": 58.55,
+      "z": -11.8
+    },
+    {
+      "id": "6",
+      "side": "port",
+      "aftOfStem": 86.5,
+      "x": 48.05,
+      "z": -11.8
+    },
+    {
+      "id": "8",
+      "side": "port",
+      "aftOfStem": 97,
+      "x": 37.55,
+      "z": -11.8
+    },
+    {
+      "id": "9",
+      "side": "starboard",
+      "aftOfStem": 166,
+      "x": -31.45,
+      "z": 11.8
+    },
+    {
+      "id": "11",
+      "side": "starboard",
+      "aftOfStem": 176.5,
+      "x": -41.95,
+      "z": 11.8
+    },
+    {
+      "id": "13",
+      "side": "starboard",
+      "aftOfStem": 187,
+      "x": -52.45,
+      "z": 11.8
+    },
+    {
+      "id": "15",
+      "side": "starboard",
+      "aftOfStem": 197.5,
+      "x": -62.95,
+      "z": 11.79
+    },
+    {
+      "id": "10",
+      "side": "port",
+      "aftOfStem": 166,
+      "x": -31.45,
+      "z": -11.8
+    },
+    {
+      "id": "12",
+      "side": "port",
+      "aftOfStem": 176.5,
+      "x": -41.95,
+      "z": -11.8
+    },
+    {
+      "id": "14",
+      "side": "port",
+      "aftOfStem": 187,
+      "x": -52.45,
+      "z": -11.8
+    },
+    {
+      "id": "16",
+      "side": "port",
+      "aftOfStem": 197.5,
+      "x": -62.95,
+      "z": -11.79
+    },
+    {
+      "id": "C",
+      "side": "starboard",
+      "aftOfStem": 64.9,
+      "x": 69.65,
+      "z": 8.44
+    },
+    {
+      "id": "D",
+      "side": "port",
+      "aftOfStem": 64.9,
+      "x": 69.65,
+      "z": -8.44
+    },
+    {
+      "id": "A",
+      "side": "starboard",
+      "aftOfStem": 80,
+      "x": 54.55,
+      "z": 3.2
+    },
+    {
+      "id": "B",
+      "side": "port",
+      "aftOfStem": 80,
+      "x": 54.55,
+      "z": -3.2
+    }
+  ],
+  "pass": true
+}

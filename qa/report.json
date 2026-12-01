@@ -1,0 +1,1238 @@
+{
+  "checks": [
+    {
+      "name": "Build (tsc --noEmit && vite build)",
+      "pass": true,
+      "detail": "4373 ms"
+    },
+    {
+      "name": "Dimension audit (±1 %, masts ±2 %)",
+      "pass": true,
+      "detail": "40 values within tolerance"
+    },
+    {
+      "name": "Lit openings ≥ 1,500",
+      "pass": true,
+      "detail": "1574 portholes/windows"
+    },
+    {
+      "name": "People ≈ 1,500 + seated occupants",
+      "pass": true,
+      "detail": "1500 on deck + 722 in boats"
+    },
+    {
+      "name": "Breakup debris ≥ 2,000 pieces",
+      "pass": true,
+      "detail": "2910 instanced pieces"
+    },
+    {
+      "name": "Clip test: 0 magenta (water inside hull/boat dry volume) over 12 times × 3 cameras",
+      "pass": true,
+      "detail": "0 px"
+    },
+    {
+      "name": "Clip test: 0 cyan (buoyant sample point > 5 cm off sampleWater)",
+      "pass": true,
+      "detail": "0 px; max deviation 0.041 m over 5698 samples"
+    },
+    {
+      "name": "CPU sampleWater vs GPU height readback (64 points, ≤ 2 cm)",
+      "pass": true,
+      "detail": "max 0.62 cm, mean 0.12 cm"
+    },
+    {
+      "name": "Scrub determinism 02:18:10 → 00:30 → 02:18:10",
+      "pass": true,
+      "detail": "mean |Δ| 0.0000/255, max 0"
+    },
+    {
+      "name": "FPS log (20 s Cinematic, High)",
+      "pass": true,
+      "detail": "3 frames, avg 9822 ms, p95 16816 ms, min 5850 ms, 167 draw calls, 4.08 M tris"
+    },
+    {
+      "name": "Draw calls < 400",
+      "pass": true,
+      "detail": "167"
+    },
+    {
+      "name": "SFX files valid (codec, duration > 0, ≥ 44.1 kHz, mean > −50 dB)",
+      "pass": true,
+      "detail": "18 files"
+    },
+    {
+      "name": "No synthesized-audio code (OscillatorNode / createOscillator)",
+      "pass": true,
+      "detail": "none found"
+    },
+    {
+      "name": "Every timeline event has a mapped cue (and file)",
+      "pass": true,
+      "detail": "37 cues"
+    },
+    {
+      "name": "LICENSES.md present",
+      "pass": true
+    },
+    {
+      "name": "Runtime console: zero errors/warnings (beyond the bare-WebGL control page)",
+      "pass": false,
+      "detail": "THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry."
+    }
+  ],
+  "issues": [],
+  "started": "2026-12-01T09:05:56.277Z",
+  "buildMs": 4373,
+  "environmentalMessages": [
+    "[.WebGL-0x?]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "dimensions": {
+    "rows": [
+      {
+        "name": "Length overall",
+        "spec": 269.1,
+        "measured": 269.1,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Beam (moulded)",
+        "spec": 28.2,
+        "measured": 28.2,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Draft (keel below waterline)",
+        "spec": 10.54,
+        "measured": 10.54,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Keel to boat deck (lowest)",
+        "spec": 28.2,
+        "measured": 28.22,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Keel to funnel 1 top",
+        "spec": 49.9,
+        "measured": 49.94,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 1 rake",
+        "spec": 9.46,
+        "measured": 9.4727,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "deg"
+      },
+      {
+        "name": "Funnel 1 fore-aft axis",
+        "spec": 7.47,
+        "measured": 7.47,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 1 athwartships axis",
+        "spec": 5.79,
+        "measured": 5.79,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Keel to funnel 2 top",
+        "spec": 50.3,
+        "measured": 50.34,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 2 rake",
+        "spec": 9.46,
+        "measured": 9.4496,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "deg"
+      },
+      {
+        "name": "Funnel 2 fore-aft axis",
+        "spec": 7.47,
+        "measured": 7.47,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 2 athwartships axis",
+        "spec": 5.79,
+        "measured": 5.79,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Keel to funnel 3 top",
+        "spec": 50.3,
+        "measured": 50.34,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 3 rake",
+        "spec": 9.46,
+        "measured": 9.4487,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "deg"
+      },
+      {
+        "name": "Funnel 3 fore-aft axis",
+        "spec": 7.47,
+        "measured": 7.47,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 3 athwartships axis",
+        "spec": 5.79,
+        "measured": 5.79,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Keel to funnel 4 top",
+        "spec": 49.9,
+        "measured": 49.94,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 4 rake",
+        "spec": 9.46,
+        "measured": 9.465,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "deg"
+      },
+      {
+        "name": "Funnel 4 fore-aft axis",
+        "spec": 7.47,
+        "measured": 7.47,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 4 athwartships axis",
+        "spec": 5.79,
+        "measured": 5.79,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel spacing 1-2",
+        "spec": 27.4,
+        "measured": 27.4,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel spacing 2-3",
+        "spec": 27.4,
+        "measured": 27.4,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel spacing 3-4",
+        "spec": 27.4,
+        "measured": 27.4,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Funnel 1 aft of stem",
+        "spec": 93,
+        "measured": 92.9425,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Foremast top above waterline",
+        "spec": 62.5,
+        "measured": 62.62,
+        "tol": 0.02,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Mainmast top above waterline",
+        "spec": 62.5,
+        "measured": 62.62,
+        "tol": 0.02,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Mast spacing",
+        "spec": 183,
+        "measured": 183,
+        "tol": 0.02,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Sheer rise at the stem",
+        "spec": 3.96,
+        "measured": 3.96,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Sheer rise at the stern",
+        "spec": 1.52,
+        "measured": 1.52,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "A deck height",
+        "spec": 14.78,
+        "measured": 14.78,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "B deck height",
+        "spec": 12.04,
+        "measured": 12.04,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "C deck height",
+        "spec": 9.3,
+        "measured": 9.3,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "D deck height",
+        "spec": 6.1,
+        "measured": 6.1,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "E deck height",
+        "spec": 3.35,
+        "measured": 3.35,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "F deck height",
+        "spec": 0.76,
+        "measured": 0.76,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "G deck height",
+        "spec": -1.68,
+        "measured": -1.68,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "orlop deck height",
+        "spec": -4.11,
+        "measured": -4.11,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Boat deck height",
+        "spec": 17.68,
+        "measured": 17.68,
+        "tol": 0.01,
+        "ok": true,
+        "unit": "m"
+      },
+      {
+        "name": "Lifeboat count",
+        "spec": 20,
+        "measured": 20,
+        "tol": 0,
+        "ok": true,
+        "unit": "boats"
+      },
+      {
+        "name": "Odd boats starboard / even port",
+        "spec": 1,
+        "measured": 1,
+        "tol": 0,
+        "ok": true,
+        "unit": "bool"
+      }
+    ],
+    "lifeboats": [
+      {
+        "id": "1",
+        "side": "starboard",
+        "aftOfStem": 64.5,
+        "x": 70.05,
+        "z": 11.74
+      },
+      {
+        "id": "3",
+        "side": "starboard",
+        "aftOfStem": 76,
+        "x": 58.55,
+        "z": 11.8
+      },
+      {
+        "id": "5",
+        "side": "starboard",
+        "aftOfStem": 86.5,
+        "x": 48.05,
+        "z": 11.8
+      },
+      {
+        "id": "7",
+        "side": "starboard",
+        "aftOfStem": 97,
+        "x": 37.55,
+        "z": 11.8
+      },
+      {
+        "id": "2",
+        "side": "port",
+        "aftOfStem": 64.5,
+        "x": 70.05,
+        "z": -11.74
+      },
+      {
+        "id": "4",
+        "side": "port",
+        "aftOfStem": 76,
+        "x": 58.55,
+        "z": -11.8
+      },
+      {
+        "id": "6",
+        "side": "port",
+        "aftOfStem": 86.5,
+        "x": 48.05,
+        "z": -11.8
+      },
+      {
+        "id": "8",
+        "side": "port",
+        "aftOfStem": 97,
+        "x": 37.55,
+        "z": -11.8
+      },
+      {
+        "id": "9",
+        "side": "starboard",
+        "aftOfStem": 166,
+        "x": -31.45,
+        "z": 11.8
+      },
+      {
+        "id": "11",
+        "side": "starboard",
+        "aftOfStem": 176.5,
+        "x": -41.95,
+        "z": 11.8
+      },
+      {
+        "id": "13",
+        "side": "starboard",
+        "aftOfStem": 187,
+        "x": -52.45,
+        "z": 11.8
+      },
+      {
+        "id": "15",
+        "side": "starboard",
+        "aftOfStem": 197.5,
+        "x": -62.95,
+        "z": 11.79
+      },
+      {
+        "id": "10",
+        "side": "port",
+        "aftOfStem": 166,
+        "x": -31.45,
+        "z": -11.8
+      },
+      {
+        "id": "12",
+        "side": "port",
+        "aftOfStem": 176.5,
+        "x": -41.95,
+        "z": -11.8
+      },
+      {
+        "id": "14",
+        "side": "port",
+        "aftOfStem": 187,
+        "x": -52.45,
+        "z": -11.8
+      },
+      {
+        "id": "16",
+        "side": "port",
+        "aftOfStem": 197.5,
+        "x": -62.95,
+        "z": -11.79
+      },
+      {
+        "id": "C",
+        "side": "starboard",
+        "aftOfStem": 64.9,
+        "x": 69.65,
+        "z": 8.44
+      },
+      {
+        "id": "D",
+        "side": "port",
+        "aftOfStem": 64.9,
+        "x": 69.65,
+        "z": -8.44
+      },
+      {
+        "id": "A",
+        "side": "starboard",
+        "aftOfStem": 80,
+        "x": 54.55,
+        "z": 3.2
+      },
+      {
+        "id": "B",
+        "side": "port",
+        "aftOfStem": 80,
+        "x": 54.55,
+        "z": -3.2
+      }
+    ],
+    "pass": true
+  },
+  "counts": {
+    "calls": 159,
+    "triangles": 3995296,
+    "portholes": 1574,
+    "people": 1500,
+    "occupants": 722,
+    "debris": 2910,
+    "particles": 24879,
+    "quality": "high"
+  },
+  "clip": [
+    {
+      "t": "23:45",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0195,
+      "samplePoints": 72
+    },
+    {
+      "t": "23:45",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0355,
+      "samplePoints": 44
+    },
+    {
+      "t": "23:45",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0355,
+      "samplePoints": 104
+    },
+    {
+      "t": "00:30",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.023,
+      "samplePoints": 100
+    },
+    {
+      "t": "00:30",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.023,
+      "samplePoints": 104
+    },
+    {
+      "t": "00:30",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.023,
+      "samplePoints": 96
+    },
+    {
+      "t": "00:50",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0275,
+      "samplePoints": 98
+    },
+    {
+      "t": "00:50",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0275,
+      "samplePoints": 98
+    },
+    {
+      "t": "00:50",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0275,
+      "samplePoints": 102
+    },
+    {
+      "t": "01:10",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0286,
+      "samplePoints": 76
+    },
+    {
+      "t": "01:10",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0286,
+      "samplePoints": 76
+    },
+    {
+      "t": "01:10",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0286,
+      "samplePoints": 136
+    },
+    {
+      "t": "01:30",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.041,
+      "samplePoints": 152
+    },
+    {
+      "t": "01:30",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.041,
+      "samplePoints": 140
+    },
+    {
+      "t": "01:30",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.041,
+      "samplePoints": 152
+    },
+    {
+      "t": "01:50",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 182
+    },
+    {
+      "t": "01:50",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 182
+    },
+    {
+      "t": "01:50",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 190
+    },
+    {
+      "t": "02:05",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0411,
+      "samplePoints": 174
+    },
+    {
+      "t": "02:05",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0411,
+      "samplePoints": 162
+    },
+    {
+      "t": "02:05",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0411,
+      "samplePoints": 202
+    },
+    {
+      "t": "02:12",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0349,
+      "samplePoints": 216
+    },
+    {
+      "t": "02:12",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0349,
+      "samplePoints": 200
+    },
+    {
+      "t": "02:12",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0349,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:15",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0394,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:15",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0394,
+      "samplePoints": 200
+    },
+    {
+      "t": "02:15",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0394,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:17",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.037,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:17",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.037,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:17",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.037,
+      "samplePoints": 200
+    },
+    {
+      "t": "02:18:20",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0377,
+      "samplePoints": 208
+    },
+    {
+      "t": "02:18:20",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0377,
+      "samplePoints": 212
+    },
+    {
+      "t": "02:18:20",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0377,
+      "samplePoints": 204
+    },
+    {
+      "t": "02:19:10",
+      "cam": "cinematic",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 196
+    },
+    {
+      "t": "02:19:10",
+      "cam": "orbit",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 200
+    },
+    {
+      "t": "02:19:10",
+      "cam": "lifeboat",
+      "m": 0,
+      "cy": 0,
+      "buoyMaxDev": 0.0305,
+      "samplePoints": 200
+    }
+  ],
+  "readback": [
+    {
+      "maxErr": 0.004429868972077963,
+      "meanErr": 0.001305953375814802,
+      "points": 64
+    },
+    {
+      "maxErr": 0.004376079469953553,
+      "meanErr": 0.0010841177353398757,
+      "points": 64
+    },
+    {
+      "maxErr": 0.006197050801199033,
+      "meanErr": 0.0011559967821735114,
+      "points": 64
+    }
+  ],
+  "fps": {
+    "frames": 3,
+    "minMs": 5849.799999999999,
+    "avgMs": 9821.800000000001,
+    "p95Ms": 16816,
+    "drawCalls": 167,
+    "triangles": 4076792,
+    "note": "headless SwiftShader (CPU rasteriser) — a real GPU is far faster"
+  },
+  "audio": [
+    {
+      "file": "bubbles.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 594.94,
+      "meanDb": -28.9,
+      "ok": true
+    },
+    {
+      "file": "cable_snap.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 25.54,
+      "meanDb": -22.9,
+      "ok": true
+    },
+    {
+      "file": "crowd.mp3",
+      "codec": "mp3",
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 154.17,
+      "meanDb": -36.2,
+      "ok": true
+    },
+    {
+      "file": "glass_break.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 2.28,
+      "meanDb": -33.6,
+      "ok": true
+    },
+    {
+      "file": "hull_lapping.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 41.93,
+      "meanDb": -31.1,
+      "ok": true
+    },
+    {
+      "file": "metal_creak.mp3",
+      "codec": "mp3",
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 3.16,
+      "meanDb": -23,
+      "ok": true
+    },
+    {
+      "file": "metal_groan.mp3",
+      "codec": "mp3",
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 12.9,
+      "meanDb": -23.3,
+      "ok": true
+    },
+    {
+      "file": "oars.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 46.8,
+      "meanDb": -27.2,
+      "ok": true
+    },
+    {
+      "file": "ocean_night.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 179.74,
+      "meanDb": -24.7,
+      "ok": true
+    },
+    {
+      "file": "rocket_launch.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 11.69,
+      "meanDb": -48.1,
+      "ok": true
+    },
+    {
+      "file": "rocket_pop.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 2.14,
+      "meanDb": -34.5,
+      "ok": true
+    },
+    {
+      "file": "splash_big.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 2.21,
+      "meanDb": -18.9,
+      "ok": true
+    },
+    {
+      "file": "steam_vent.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 7.06,
+      "meanDb": -18.5,
+      "ok": true
+    },
+    {
+      "file": "steel_crash.mp3",
+      "codec": "mp3",
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 17.74,
+      "meanDb": -19.5,
+      "ok": true
+    },
+    {
+      "file": "steel_tear.mp3",
+      "codec": "mp3",
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 0.94,
+      "meanDb": -36,
+      "ok": true
+    },
+    {
+      "file": "underwater.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 1,
+      "duration": 23.23,
+      "meanDb": -30.6,
+      "ok": true
+    },
+    {
+      "file": "water_rush.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 19.61,
+      "meanDb": -26.9,
+      "ok": true
+    },
+    {
+      "file": "whistle.mp3",
+      "codec": "mp3",
+      "sampleRate": 48000,
+      "channels": 2,
+      "duration": 9.86,
+      "meanDb": -28.9,
+      "ok": true
+    }
+  ],
+  "cues": [
+    {
+      "event": "Iceberg",
+      "sfx": "metal_groan",
+      "T": 0.2
+    },
+    {
+      "event": "Iceberg",
+      "sfx": "glass_break",
+      "T": 0.5
+    },
+    {
+      "event": "Steam",
+      "sfx": "whistle",
+      "T": 10.718072137218254
+    },
+    {
+      "event": "First boat",
+      "sfx": "metal_creak",
+      "T": 28.5
+    },
+    {
+      "event": "Rockets",
+      "sfx": "rocket_launch",
+      "T": 30
+    },
+    {
+      "event": "Rockets",
+      "sfx": "rocket_pop",
+      "T": 32.3
+    },
+    {
+      "event": "Rocket 2",
+      "sfx": "rocket_launch",
+      "T": 34.930030442346876
+    },
+    {
+      "event": "Rocket 2",
+      "sfx": "rocket_pop",
+      "T": 37.23003044234687
+    },
+    {
+      "event": "Rocket 3",
+      "sfx": "rocket_launch",
+      "T": 40.04534160392623
+    },
+    {
+      "event": "Rocket 3",
+      "sfx": "rocket_pop",
+      "T": 42.34534160392623
+    },
+    {
+      "event": "Rocket 4",
+      "sfx": "rocket_launch",
+      "T": 45.37747524535513
+    },
+    {
+      "event": "Rocket 4",
+      "sfx": "rocket_pop",
+      "T": 47.677475245355126
+    },
+    {
+      "event": "Rocket 5",
+      "sfx": "rocket_launch",
+      "T": 50.96732564818271
+    },
+    {
+      "event": "Rocket 5",
+      "sfx": "rocket_pop",
+      "T": 53.267325648182705
+    },
+    {
+      "event": "Rocket 6",
+      "sfx": "rocket_launch",
+      "T": 57.7423427127454
+    },
+    {
+      "event": "Rocket 6",
+      "sfx": "rocket_pop",
+      "T": 60.042342712745395
+    },
+    {
+      "event": "Rocket 7",
+      "sfx": "rocket_launch",
+      "T": 66.00104808833945
+    },
+    {
+      "event": "Rocket 7",
+      "sfx": "rocket_pop",
+      "T": 68.30104808833944
+    },
+    {
+      "event": "Rocket 8",
+      "sfx": "rocket_launch",
+      "T": 76.29908624060985
+    },
+    {
+      "event": "Rocket 8",
+      "sfx": "rocket_pop",
+      "T": 78.59908624060985
+    },
+    {
+      "event": "Last boat",
+      "sfx": "metal_creak",
+      "T": 115.1225352971739
+    },
+    {
+      "event": "Bridge under",
+      "sfx": "water_rush",
+      "T": 149.9999999999999
+    },
+    {
+      "event": "Bridge under",
+      "sfx": "metal_groan",
+      "T": 151.9999999999999
+    },
+    {
+      "event": "Funnel collapse",
+      "sfx": "cable_snap",
+      "T": 167.99999999999983
+    },
+    {
+      "event": "Funnel collapse",
+      "sfx": "metal_groan",
+      "T": 168.49999999999983
+    },
+    {
+      "event": "Funnel collapse",
+      "sfx": "splash_big",
+      "T": 170.73666653266167
+    },
+    {
+      "event": "Blackout",
+      "sfx": "glass_break",
+      "T": 182.99999999999972
+    },
+    {
+      "event": "Blackout",
+      "sfx": "metal_creak",
+      "T": 183.29999999999973
+    },
+    {
+      "event": "Breakup",
+      "sfx": "steel_tear",
+      "T": 184.56368326329118
+    },
+    {
+      "event": "Breakup",
+      "sfx": "steel_crash",
+      "T": 184.8636832632912
+    },
+    {
+      "event": "Breakup",
+      "sfx": "cable_snap",
+      "T": 185.3636832632912
+    },
+    {
+      "event": "Breakup",
+      "sfx": "splash_big",
+      "T": 191.23723674136784
+    },
+    {
+      "event": "Breakup",
+      "sfx": "water_rush",
+      "T": 195.90238018061137
+    },
+    {
+      "event": "Breakup",
+      "sfx": "metal_groan",
+      "T": 201.3535624725152
+    },
+    {
+      "event": "Final plunge",
+      "sfx": "metal_groan",
+      "T": 222.03804982498644
+    },
+    {
+      "event": "Final plunge",
+      "sfx": "splash_big",
+      "T": 225.33891161673273
+    },
+    {
+      "event": "Final plunge",
+      "sfx": "bubbles",
+      "T": 225.83891161673273
+    }
+  ],
+  "unexpectedConsole": [
+    "THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry."
+  ],
+  "finished": "2026-12-01T09:14:22.671Z",
+  "pass": false
+}

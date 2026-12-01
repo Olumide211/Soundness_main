@@ -59,6 +59,29 @@ int compIdx(float x) {
   ivec2 ij = ivec2(clamp(uv.x, 0.0, 0.9999) * ${MASK_NX}.0, 0);
   return int(texelFetch(uHalfBreadth, ij, 0).b + 0.5);
 }
+// independent check for ?debug=clip: bilinear reconstruction of the half-breadth field
+float hbLookupLinear(float x, float y) {
+  vec2 uv = vec2((x - ${STERN_X.toFixed(3)}) / ${(STEM_X - STERN_X).toFixed(3)}, (y - ${MASK_Y0.toFixed(3)}) / ${(MASK_Y1 - MASK_Y0).toFixed(3)});
+  if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return -1.0;
+  vec2 f = uv * vec2(${MASK_NX}.0, ${MASK_NY}.0) - 0.5;
+  ivec2 i0 = ivec2(floor(f));
+  vec2 t = fract(f);
+  ivec2 mx = ivec2(${MASK_NX - 1}, ${MASK_NY - 1});
+  float a = texelFetch(uHalfBreadth, clamp(i0, ivec2(0), mx), 0).r;
+  float b = texelFetch(uHalfBreadth, clamp(i0 + ivec2(1, 0), ivec2(0), mx), 0).r;
+  float c = texelFetch(uHalfBreadth, clamp(i0 + ivec2(0, 1), ivec2(0), mx), 0).r;
+  float d = texelFetch(uHalfBreadth, clamp(i0 + ivec2(1, 1), ivec2(0), mx), 0).r;
+  return min(min(a, b), min(c, d)) <= 0.0 ? 0.0 : mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+}
+bool insideHullCheck(vec3 p, float margin) {
+  for (int s = 0; s < 2; s++) {
+    vec3 lp = (uSecInv[s] * vec4(p, 1.0)).xyz;
+    if (lp.x < uSecRange[s].x || lp.x > uSecRange[s].y) continue;
+    float hb = hbLookupLinear(lp.x, lp.y);
+    if (hb > margin && abs(lp.z) < hb - margin && lp.y > uFloodLevels[compIdx(lp.x)] + margin) return true;
+  }
+  return false;
+}
 // 0 = outside, 1 = inside the dry hull volume, 2 = inside a lifeboat
 int dryVolume(vec3 p, float inset) {
   for (int s = 0; s < 2; s++) {

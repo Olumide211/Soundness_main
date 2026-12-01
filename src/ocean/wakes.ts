@@ -4,7 +4,7 @@
 export const MAX_WAKES = 20;
 export const KELVIN_HALF_ANGLE = 19.47 * Math.PI / 180;
 
-export interface WakeEmitter { x: number; z: number; dx: number; dz: number; speed: number; amp: number }
+export interface WakeEmitter { x: number; z: number; dx: number; dz: number; speed: number; amp: number; s?: number }
 export type WakeProvider = (t: number, out: WakeEmitter[]) => void;
 
 let provider: WakeProvider = (_t, out) => { out.length = 0; };
@@ -49,7 +49,7 @@ export function wakeHeight(x: number, z: number, t: number): number {
 export const WAKE_GLSL = /* glsl */ `
 #define MAX_WAKES ${MAX_WAKES}
 uniform vec4 uWakeA[MAX_WAKES]; // x, z, dx, dz
-uniform vec4 uWakeB[MAX_WAKES]; // speed, amp, -, -
+uniform vec4 uWakeB[MAX_WAKES]; // speed, amp, distance rowed, -
 uniform int uWakeCount;
 float kelvinW(float xi, float eta, float speed, float amp) {
   if (xi <= 0.2 || xi > 45.0) return 0.0;
@@ -92,6 +92,12 @@ float wakeFoam(vec2 p) {
     float q = abs(eta) / max(xi * ${TAN.toFixed(6)}, 0.3);
     float cusp = exp(-((q - 0.95) * (q - 0.95)) / 0.01) * exp(-xi / 10.0) * step(0.3, xi);
     f += (centre * 0.8 + cusp * 0.35) * clamp(B.x / 1.2, 0.0, 1.5);
+    // oar-stroke swirls: a pair of eddies left where each blade exits, one per stroke
+    float strokeLen = max(B.x * 2.8, 0.5);
+    float ph = fract((B.z - xi + 1.5) / strokeLen); // eddies stay put in the water as the boat moves on
+    float side = abs(abs(eta) - 2.4);
+    float swirl = exp(-side * side / 0.35) * exp(-pow((ph - 0.5) * strokeLen, 2.0) / 0.5) * exp(-max(xi, 0.0) / 9.0) * step(-1.0, xi);
+    f += swirl * clamp(B.x / 1.0, 0.0, 1.0) * 0.9;
   }
   return f;
 }
