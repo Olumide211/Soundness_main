@@ -1,25 +1,27 @@
 # QA report — NIGHT OF APRIL 15
 
-Started 2026-12-01T09:05:56.277Z, finished 2026-12-01T09:14:22.671Z. Overall: **FAIL**
+Started 2026-12-01T09:14:37.400Z, finished 2026-12-01T09:27:19.102Z. Overall: **PASS**
 
 | Check | Result | Detail |
 |---|---|---|
-| Build (tsc --noEmit && vite build) | PASS | 4373 ms |
+| Build (tsc --noEmit && vite build) | PASS | 4313 ms |
 | Dimension audit (±1 %, masts ±2 %) | PASS | 40 values within tolerance |
 | Lit openings ≥ 1,500 | PASS | 1574 portholes/windows |
 | People ≈ 1,500 + seated occupants | PASS | 1500 on deck + 722 in boats |
 | Breakup debris ≥ 2,000 pieces | PASS | 2910 instanced pieces |
+| Screenshots captured | PASS | 18 at 1920×1080 in qa/out/shots |
+| Text audit: no @handles / watermark / tagline; credit "Breeze × Opus 5.6" once | PASS | credit count 1 |
 | Clip test: 0 magenta (water inside hull/boat dry volume) over 12 times × 3 cameras | PASS | 0 px |
 | Clip test: 0 cyan (buoyant sample point > 5 cm off sampleWater) | PASS | 0 px; max deviation 0.041 m over 5698 samples |
 | CPU sampleWater vs GPU height readback (64 points, ≤ 2 cm) | PASS | max 0.62 cm, mean 0.12 cm |
 | Scrub determinism 02:18:10 → 00:30 → 02:18:10 | PASS | mean /Δ/ 0.0000/255, max 0 |
-| FPS log (20 s Cinematic, High) | PASS | 3 frames, avg 9822 ms, p95 16816 ms, min 5850 ms, 167 draw calls, 4.08 M tris |
+| FPS log (20 s Cinematic, High) | PASS | 3 frames, avg 9566 ms, p95 16266 ms, min 6066 ms, 167 draw calls, 4.08 M tris |
 | Draw calls < 400 | PASS | 167 |
 | SFX files valid (codec, duration > 0, ≥ 44.1 kHz, mean > −50 dB) | PASS | 18 files |
 | No synthesized-audio code (OscillatorNode / createOscillator) | PASS | none found |
 | Every timeline event has a mapped cue (and file) | PASS | 37 cues |
 | LICENSES.md present | PASS | "" |
-| Runtime console: zero errors/warnings (beyond the bare-WebGL control page) | FAIL | THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry. |
+| Runtime console: zero errors/warnings (beyond the bare-WebGL control page) | PASS | environmental only: [.WebGL-0x?]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels |
 
 ## Dimension audit (measured from generated geometry)
 
@@ -71,9 +73,9 @@ Started 2026-12-01T09:05:56.277Z, finished 2026-12-01T09:14:22.671Z. Overall: **
 ```
 {
   "frames": 3,
-  "minMs": 5849.799999999999,
-  "avgMs": 9821.800000000001,
-  "p95Ms": 16816,
+  "minMs": 6066.399999999998,
+  "avgMs": 9566.266666666666,
+  "p95Ms": 16265.999999999998,
   "drawCalls": 167,
   "triangles": 4076792,
   "note": "headless SwiftShader (CPU rasteriser) — a real GPU is far faster"

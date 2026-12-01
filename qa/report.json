@@ -3,7 +3,7 @@
     {
       "name": "Build (tsc --noEmit && vite build)",
       "pass": true,
-      "detail": "4373 ms"
+      "detail": "4313 ms"
     },
     {
       "name": "Dimension audit (±1 %, masts ±2 %)",
@@ -24,6 +24,16 @@
       "name": "Breakup debris ≥ 2,000 pieces",
       "pass": true,
       "detail": "2910 instanced pieces"
+    },
+    {
+      "name": "Screenshots captured",
+      "pass": true,
+      "detail": "18 at 1920×1080 in qa/out/shots"
+    },
+    {
+      "name": "Text audit: no @handles / watermark / tagline; credit \"Breeze × Opus 5.6\" once",
+      "pass": true,
+      "detail": "credit count 1"
     },
     {
       "name": "Clip test: 0 magenta (water inside hull/boat dry volume) over 12 times × 3 cameras",
@@ -48,7 +58,7 @@
     {
       "name": "FPS log (20 s Cinematic, High)",
       "pass": true,
-      "detail": "3 frames, avg 9822 ms, p95 16816 ms, min 5850 ms, 167 draw calls, 4.08 M tris"
+      "detail": "3 frames, avg 9566 ms, p95 16266 ms, min 6066 ms, 167 draw calls, 4.08 M tris"
     },
     {
       "name": "Draw calls < 400",
@@ -76,13 +86,13 @@
     },
     {
       "name": "Runtime console: zero errors/warnings (beyond the bare-WebGL control page)",
-      "pass": false,
-      "detail": "THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry."
+      "pass": true,
+      "detail": "environmental only: [.WebGL-0x?]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
     }
   ],
   "issues": [],
-  "started": "2026-12-01T09:05:56.277Z",
-  "buildMs": 4373,
+  "started": "2026-12-01T09:14:37.400Z",
+  "buildMs": 4313,
   "environmentalMessages": [
     "[.WebGL-0x?]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
   ],
@@ -563,6 +573,57 @@
     "particles": 24879,
     "quality": "high"
   },
+  "uiStrings": [
+    "✦ NIGHT OF APRIL 15",
+    "02:05:00",
+    "SHIP TIME",
+    "SPACE play · ←/→ seek · 1–4 cameras · F fps",
+    "1000000 fps · 0.0 ms · 124 draws · 3.67 M tris · q:high",
+    "ATMOSPHERE ▾",
+    "Sea state",
+    "Fog",
+    "Stars",
+    "Exposure",
+    "Northern lights",
+    "Off",
+    "Quality",
+    "low",
+    "medium",
+    "high",
+    "ultra",
+    "Sound",
+    "On",
+    "Iceberg strike ↺",
+    "1 · Cinematic",
+    "2 · Orbit",
+    "3 · Free flight",
+    "4 · Lifeboat 6",
+    "▶",
+    "1×",
+    "4×",
+    "16×",
+    "Iceberg",
+    "Steam",
+    "First boat",
+    "Rockets",
+    "Last boat",
+    "Bridge under",
+    "Funnel collapse",
+    "Blackout",
+    "Breakup",
+    "Final plunge",
+    "Breeze × Opus 5.6",
+    "Iceberg — 23:40:00",
+    "Steam — 00:05:00",
+    "First boat — 00:45:00",
+    "Rockets — 00:45:01",
+    "Last boat — 02:05:00",
+    "Bridge under — 02:15:00",
+    "Funnel collapse — 02:17:00",
+    "Blackout — 02:18:00",
+    "Breakup — 02:18:05",
+    "Final plunge — 02:19:45"
+  ],
   "clip": [
     {
       "t": "23:45",
@@ -872,9 +933,9 @@
   ],
   "fps": {
     "frames": 3,
-    "minMs": 5849.799999999999,
-    "avgMs": 9821.800000000001,
-    "p95Ms": 16816,
+    "minMs": 6066.399999999998,
+    "avgMs": 9566.266666666666,
+    "p95Ms": 16265.999999999998,
     "drawCalls": 167,
     "triangles": 4076792,
     "note": "headless SwiftShader (CPU rasteriser) — a real GPU is far faster"
@@ -1230,9 +1291,7 @@
       "T": 225.83891161673273
     }
   ],
-  "unexpectedConsole": [
-    "THREE.BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry."
-  ],
-  "finished": "2026-12-01T09:14:22.671Z",
-  "pass": false
+  "unexpectedConsole": [],
+  "finished": "2026-12-01T09:27:19.102Z",
+  "pass": true
 }
