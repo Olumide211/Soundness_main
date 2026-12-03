@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Beat 1 — What is Monica</title>
+<style>
+@font-face{font-family:Anton;src:url('../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Inter;font-weight:700;src:url('../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2')}
+@font-face{font-family:Inter;font-weight:800;src:url('../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2')}
+:root{--lime:#8BD12A;--lime2:#B6F04A;--white:#F3F6F2;--mute:#9DB5A2}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000}
+#st{position:relative;width:1920px;height:1080px;overflow:hidden;background:#040806}
+#world{position:absolute;inset:0;transform-origin:50% 50%}
+.grid{position:absolute;inset:-40% -20% 0 -20%;transform:perspective(900px) rotateX(58deg) translateY(18%);
+  background-image:linear-gradient(rgba(139,209,42,.22) 2px,transparent 2px),linear-gradient(90deg,rgba(139,209,42,.22) 2px,transparent 2px);
+  background-size:84px 84px;mask-image:radial-gradient(ellipse at 50% 35%,#000 20%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 35%,#000 20%,transparent 70%)}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,rgba(139,209,42,.28),transparent 55%),radial-gradient(ellipse at 50% -20%,rgba(30,90,40,.35),transparent 60%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
+.abs{position:absolute;will-change:transform,opacity}
+#icon{left:810px;top:390px;width:300px;height:300px;border-radius:68px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 90px rgba(139,209,42,.45)}
+#icon img{width:100%;height:100%;display:block}
+#glint{position:absolute;inset:-20%;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%)}
+#halo{left:660px;top:240px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(139,209,42,.35),transparent 65%)}
+#phone{left:360px;top:120px;width:400px;height:840px;border-radius:62px;background:#0b0d0c;border:3px solid #c9d1c9;box-shadow:0 0 0 10px #151a16,0 40px 90px rgba(0,0,0,.7),0 0 70px rgba(139,209,42,.25)}
+#screen{position:absolute;left:18px;top:18px;width:358px;height:798px;border-radius:46px;overflow:hidden;background:#000}
+#screen > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#splash{display:grid;place-items:center;background:#000}
+#splash img{width:190px;height:auto;position:static}
+#notch{position:absolute;left:50%;top:26px;width:110px;height:30px;margin-left:-55px;border-radius:20px;background:#000;z-index:5}
+.word{font-family:Anton;font-size:100px;line-height:1;color:var(--white);letter-spacing:.01em}
+#row{left:860px;top:420px;width:1000px;height:240px}
+#wCrypto{left:0;top:62px}
+#wNaira{left:735px;top:62px;color:var(--lime)}
+#mid{left:405px;top:20px;width:200px;height:200px;border-radius:46px;overflow:hidden;box-shadow:0 0 70px rgba(139,209,42,.55),0 20px 50px rgba(0,0,0,.6)}
+#mid img{width:100%;height:100%}
+#midLabel{left:405px;top:236px;width:200px;text-align:center;font:800 26px Inter;color:var(--lime2);letter-spacing:.14em}
+.arrow{top:110px;height:20px}
+#a1{left:292px;width:100px}#a2{left:620px;width:100px}
+.arrow svg{overflow:visible}
+#coins{left:0;top:-6px;display:flex;gap:10px}
+#coins img{width:44px;height:44px}
+#ngn{left:735px;top:-10px;font:800 44px Inter;color:var(--lime2)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 45% 50%,#fff,#c9ffcf 30%,rgba(57,255,90,.0) 75%);opacity:0;mix-blend-mode:screen}
+#tag{left:96px;top:72px;display:flex;align-items:center;gap:14px;font:700 24px Inter;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+#tag i{width:14px;height:14px;border-radius:50%;background:var(--lime);box-shadow:0 0 16px var(--lime)}
+</style></head><body>
+<div id="st">
+ <div id="world">
+  <div class="grid" id="grid"></div><div class="glow"></div>
+  <div class="abs" id="tag"><i></i>Case file · What is Monica?</div>
+  <div class="abs" id="halo"></div>
+  <div class="abs" id="phone"><div id="screen">
+     <div id="splash"><img src="../assets_dl/monica/logo_white.png"></div>
+     <img id="pin" src="pin_screen.png">
+     <img id="dep" src="../assets_dl/screens/crypto-deposit.webp" style="object-position:top">
+     <div id="notch"></div>
+  </div></div>
+  <div class="abs" id="row">
+    <div class="abs" id="coins"><img src="../assets_dl/coins/bitcoin-btc.svg"><img src="../assets_dl/coins/tether-usdt.svg"><img src="../assets_dl/coins/ethereum-eth-colored.svg"><img src="../assets_dl/coins/solana-sol.svg"></div>
+    <div class="abs word" id="wCrypto">CRYPTO</div>
+    <div class="abs arrow" id="a1"><svg width="100" height="20"><path id="p1" d="M0 10 H86 M74 0 L90 10 L74 20" stroke="#B6F04A" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div>
+    <div class="abs" id="mid"><img src="../assets_dl/monica/app_icon_play_512.png"></div>
+    <div class="abs" id="midLabel">MONICA</div>
+    <div class="abs arrow" id="a2"><svg width="100" height="20"><path id="p2" d="M0 10 H86 M74 0 L90 10 L74 20" stroke="#B6F04A" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div>
+    <div class="abs" id="ngn">₦</div>
+    <div class="abs word" id="wNaira">NAIRA</div>
+  </div>
+  <div class="abs" id="icon"><img src="../assets_dl/monica/app_icon_play_512.png"><div id="glint"></div></div>
+  <div class="vig"></div>
+ </div>
+ <div id="flash"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eOut=x=>1-Math.pow(1-x,3), eOut5=x=>1-Math.pow(1-x,5), eIn=x=>x*x*x;
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const set=(id,tf,op)=>{const e=$(id);e.style.transform=tf;if(op!==undefined)e.style.opacity=op.toFixed(3)};
+// S = timestamp in the source edit (seconds). Word anchors from the transcript:
+// "Monica"88.50 "app"89.38 "crypto"90.66 "naira"91.34 "right"91.64 "phone"92.62 ; next VO 92.92 ; presenter cut 93.13
+window.renderAt=function(S){
+  // drifting grid
+  $('grid').style.backgroundPosition=`0px ${((S-88.2)*60).toFixed(1)}px`;
+  $('tag').style.opacity=(seg(S,88.3,88.7)*(1-seg(S,92.7,92.95))).toFixed(3);
+  // ICON reveal 88.2 -> fly into phone 89.15-89.6
+  const pop=eBack(seg(S,88.2,88.62)), fly=eIO(seg(S,89.12,89.6));
+  const iconS=lerp(lerp(.25,1,pop)*(1+.04*seg(S,88.6,89.1)), .36, fly);
+  const ix=lerp(0,-400,fly), iy=lerp(0,0,fly), ry=lerp(-38,0,eOut(seg(S,88.2,88.8)));
+  set('icon',`translate(${ix}px,${iy}px) perspective(900px) rotateY(${ry}deg) scale(${iconS})`, cl(seg(S,88.2,88.3)*(1-seg(S,89.5,89.62))));
+  $('glint').style.transform=`translateX(${lerp(-120,120,eIO(seg(S,88.45,88.95)))}%)`;
+  set('halo',`scale(${lerp(.6,1.1,eOut(seg(S,88.2,88.8)))})`, seg(S,88.2,88.5)*(1-seg(S,89.1,89.5))*.9);
+  // PHONE comes in as the icon arrives
+  const ph=eOut5(seg(S,89.05,89.55));
+  set('phone',`translateY(${lerp(80,0,ph)}px) scale(${lerp(.85,1,ph)})`, ph);
+  // screen sequence: splash -> dashboard(PIN) -> deposit
+  $('splash').style.opacity=1;
+  $('pin').style.opacity=seg(S,89.6,89.8).toFixed(3);
+  $('pin').style.transform=`scale(${lerp(1.06,1,eOut(seg(S,89.6,90.0)))})`;
+  const dp=eOut5(seg(S,90.08,90.42));
+  $('dep').style.transform=`translateY(${lerp(100,0,dp)}%)`;
+  $('dep').style.objectPosition=`50% ${lerp(0,22,eIO(seg(S,90.6,92.6)))}%`;
+  // CRYPTO -> MONICA -> NAIRA, locked to the words
+  const c=eOut5(seg(S,90.6,90.9));
+  set('wCrypto',`translateY(${lerp(40,0,c)}px)`, c);
+  const cs=eOut(seg(S,90.55,90.95));
+  set('coins',`translateY(${lerp(20,0,cs)}px)`, cs);
+  $('p1').style.strokeDasharray='1';$('p1').style.strokeDashoffset=(1-eIO(seg(S,90.78,91.0))).toFixed(3);
+  const m=eBack(seg(S,90.88,91.18));
+  set('mid',`scale(${lerp(.2,1,m)}) rotate(${lerp(-12,0,eOut(seg(S,90.88,91.2)))}deg)`, cl(seg(S,90.88,90.96)));
+  set('midLabel',`translateY(${lerp(12,0,eOut(seg(S,91.0,91.25)))}px)`, seg(S,91.0,91.2));
+  $('p2').style.strokeDasharray='1';$('p2').style.strokeDashoffset=(1-eIO(seg(S,91.1,91.3))).toFixed(3);
+  const n=eOut5(seg(S,91.28,91.58));
+  set('wNaira',`translateY(${lerp(40,0,n)}px) scale(${lerp(1.15,1,n)})`, n);
+  set('ngn',`translateY(${lerp(20,0,n)}px)`, n);
+  // "right from your phone": push in on the phone, graphic eases back
+  const push=eIO(seg(S,91.6,92.85));
+  set('world',`scale(${lerp(1,1.045,push)})`);
+  // whip out into the presenter shot (93.13)
+  const out=eIn(seg(S,92.88,93.13));
+  $('world').style.filter=out>0?`blur(${(out*14).toFixed(1)}px)`:'none';
+  $('world').style.transform+=` scale(${1+out*.25})`;
+  $('flash').style.opacity=(out*.85).toFixed(3);
+};
+function layout(){const g=30,wc=$('wCrypto').offsetWidth,wn=$('wNaira').offsetWidth,aw=96,mw=200;const total=wc+g+aw+g+mw+g+aw+g+wn;let x=0;const L=(id,w)=>{$(id).style.left=x+'px';x+=w+g};L('wCrypto',wc);L('a1',aw);const mx=x;L('mid',mw);L('a2',aw);L('wNaira',wn);$('midLabel').style.left=mx+'px';$('ngn').style.left=$('wNaira').style.left;$('row').style.left=(1310-total/2)+'px';$('row').style.width=total+'px'}
+document.fonts.ready.then(()=>{layout()}).then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0)))).then(()=>{window.renderAt(88.2);window.READY=true});
+</script></body></html>
