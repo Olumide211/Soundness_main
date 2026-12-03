@@ -1,0 +1,1 @@
+Sound effects in this folder (except designed__*) are from Mixkit (mixkit.co) under the Mixkit Sound Effects Free License: free for commercial and personal use, no attribution required. Do not redistribute them as standalone files. Source URLs are listed in manifest.json.
