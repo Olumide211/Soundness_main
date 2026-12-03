@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Monica — motion</title>
+<style>
+  @font-face { font-family: 'NunitoX'; src: url('node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2') format('woff2'); font-weight: 900; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  canvas { display: block; position: absolute; inset: 0; }
+  #word { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+          filter: drop-shadow(0 6px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(90,255,120,.18)); }
+  .ltr { position: absolute; font-family: 'NunitoX'; font-weight: 900; color: #f6f8f5; white-space: pre;
+         line-height: 1; will-change: transform, filter, opacity; transform-origin: 50% 85%;
+         background-image: linear-gradient(180deg, #ffffff 0%, #f3f6f2 55%, #d9e3d8 100%);
+         -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sheen { position: absolute; font-family: 'NunitoX'; font-weight: 900; white-space: pre; line-height: 1;
+           -webkit-text-fill-color: transparent; -webkit-background-clip: text; background-clip: text; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #c9ffcf 25%, #39ff5a 55%, rgba(0,40,0,0) 85%);
+           opacity: 0; mix-blend-mode: screen; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="word"></div>
+  <div id="flash"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const W = 1920, H = 1080;
+const DURATION = 13.0;
+
+// ---------- easing helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const sstep = (a, b, t) => { const x = seg(t, a, b); return x * x * (3 - 2 * x); };
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eOut5 = x => 1 - Math.pow(1 - x, 5);
+const eIn = x => x * x * x;
+const eBack = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerpV = (a, b, t) => a.clone().lerp(b, t);
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.getElementById('stage').prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 400);
+scene.add(camera);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const logoScene = new THREE.Scene();
+const logoCam = new THREE.PerspectiveCamera(42, W / H, 0.05, 400);
+logoScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// ---------- the living grid ----------
+const gridU = {
+  uTime: { value: 0 }, uWave: { value: 0 }, uWell: { value: 0 }, uWellPos: { value: new THREE.Vector2(0, -75) },
+  uShockT: { value: 10 }, uShockAmp: { value: 0 }, uReveal: { value: 0 }, uIgnite: { value: 0 },
+  uCam: { value: new THREE.Vector3() }, uFog: { value: 0.018 }, uGain: { value: 1 }, uPulse: { value: 1 },
+  uHero: { value: 0 }, uCell: { value: 1.25 }, uDim: { value: 0 }
+};
+const gridMat = new THREE.ShaderMaterial({
+  uniforms: gridU, transparent: false, side: THREE.DoubleSide,
+  extensions: { derivatives: true },
+  vertexShader: /* glsl */`
+    uniform float uTime, uWave, uWell, uShockT, uShockAmp, uHero;
+    uniform vec2 uWellPos;
+    varying vec3 vW; varying float vH; varying float vWellR;
+    float height(vec2 p){
+      float h = 0.0;
+      // big rolling swells (fabric)
+      h += sin(p.x*0.21 + uTime*0.55 + sin(p.y*0.11)*1.6) * 1.35;
+      h += sin(p.y*0.27 - uTime*0.75 + p.x*0.09) * 1.05;
+      h += sin((p.x - p.y)*0.13 + uTime*0.35) * 1.6;
+      h += sin(length(p - vec2(18.0, -60.0))*0.33 - uTime*1.1) * 0.45;
+      h *= uWave;
+      // gravity well / wormhole throat
+      vec2 d = p - uWellPos; float r2 = dot(d,d);
+      h -= uWell * (11.0*exp(-r2/7.0) + 4.5*exp(-r2/70.0));
+      // shockwave ring
+      float r = sqrt(r2);
+      float ring = r - uShockT*17.0;
+      h += uShockAmp * sin(ring*1.3) * exp(-ring*ring*0.05) * exp(-uShockT*0.9);
+      return h;
+    }
+    void main(){
+      vec3 p = position;          // plane already lies in xz
+      float h = height(p.xz);
+      p.y += h;
+      vH = h;
+      vWellR = length(p.xz - uWellPos);
+      vec4 w = modelMatrix * vec4(p, 1.0);
+      vW = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uTime, uReveal, uIgnite, uFog, uGain, uPulse, uWell, uShockT, uShockAmp, uHero, uCell;
+    uniform vec3 uCam; uniform float uDim;
+    varying vec3 vW; varying float vH; varying float vWellR;
+    float hash(float n){ return fract(sin(n*127.1)*43758.5453); }
+    void main(){
+      vec2 g = vW.xz / uCell;
+      vec2 fw = fwidth(g);
+      vec2 gd = abs(fract(g - 0.5) - 0.5) / max(fw, 1e-4);
+      float lw = 0.85;
+      vec2 a = 1.0 - smoothstep(vec2(lw), vec2(lw + 1.3), gd);
+      float line = max(a.x, a.y);
+      // dense / grazing regions melt into a soft sheet of light (gives the bright folds)
+      float dens = max(fw.x, fw.y);
+      float avg = clamp((2.0*lw + 1.3) * dens, 0.0, 1.0);
+      float melt = smoothstep(0.22, 0.65, dens);
+      line = mix(line, avg * 0.85, melt);
+      vec2 aa = mix(a, vec2(avg*0.5), melt);
+
+      // comet pulses racing along the lines
+      float idx = floor(g.x + 0.5), idz = floor(g.y + 0.5);
+      float pz = fract(g.y*0.045 + uTime*(0.35 + 0.5*hash(idx)) + hash(idx*3.1));
+      float px = fract(-g.x*0.045 + uTime*(0.3 + 0.45*hash(idz+7.0)) + hash(idz*5.7));
+      float cz = pow(pz, 26.0) * step(0.62, hash(idx*1.7));
+      float cx = pow(px, 26.0) * step(0.66, hash(idz*2.3));
+      float pulse = (aa.x * cz + aa.y * cx) * uPulse;
+
+      // reveal: an ignition line, then a radial wave of construction
+      float d = length(vW.xz);
+      float ign = a.y * step(abs(g.y), 0.5) * step(abs(vW.x), uIgnite);
+      float rev = 1.0 - smoothstep(uReveal - 3.0, uReveal, d);
+      float front = exp(-pow((d - uReveal)*0.35, 2.0)) * step(0.01, uReveal) * step(uReveal, 150.0);
+      float vis = max(rev, ign);
+
+      // brightness shaping: crests and folds glow, troughs dim
+      float crest = smoothstep(-1.5, 2.6, vH);
+      float inten = 0.38 + 0.9 * crest;
+      // energy ribbons sweeping diagonally across the fabric (like the key art)
+      float band = pow(max(0.0, sin((vW.x*0.55 + vW.z*0.85)*0.16 - vH*0.35 + uTime*0.6)), 14.0);
+      inten += band * 1.6 * uHero + band*0.5;
+      // wormhole throat glows
+      float throat = uWell * (exp(-vWellR*vWellR/10.0)*5.0 + smoothstep(-3.0, -10.0, vH)*2.0);
+      // shock ring flare
+      float ringD = vWellR - uShockT*17.0;
+      float shock = uShockAmp * exp(-ringD*ringD*0.12) * exp(-uShockT*1.5) * 0.22;
+
+      vec3 neon = vec3(0.10, 1.0, 0.18);
+      vec3 hot  = vec3(0.75, 1.0, 0.70);
+      vec3 col = neon * line * inten * vis;
+      col += hot * pulse * 2.6 * vis;
+      col += hot * line * (front * 1.3 + ign * 2.2 + throat + shock);
+      col += neon * front * 0.08 + neon * throat * 0.12 * line;
+
+      // distance fog to black
+      float dist = length(vW - uCam);
+      col *= exp(-dist * uFog);
+      vec2 sc = (gl_FragCoord.xy - vec2(960.0, 560.0)) / vec2(820.0, 260.0);
+      col *= 1.0 - uDim * 0.6 * exp(-dot(sc, sc) * 1.4);
+      gl_FragColor = vec4(col * uGain, 1.0);
+    }`
+});
+const gridGeo = new THREE.PlaneGeometry(240, 240, 760, 760);
+gridGeo.rotateX(-Math.PI / 2);
+gridGeo.translate(0, 0, -50);
+const grid = new THREE.Mesh(gridGeo, gridMat);
+grid.frustumCulled = false;
+scene.add(grid);
+
+// ---------- the M ribbon ----------
+// centerline: italic folded ribbon, ups = white face, downs = lime face
+const corners = [v3(-1.92, -1.0, 0), v3(-0.84, 1.0, 0), v3(0.10, -1.0, 0), v3(1.20, 1.0, 0), v3(1.97, -1.0, 0)];
+const FIL = 0.40;
+function buildPath() {
+  const pts = [];
+  const push = (p) => pts.push(p.clone());
+  const N = 140;
+  // segments with quadratic fillets at inner corners
+  let start = corners[0].clone();
+  for (let i = 1; i < corners.length; i++) {
+    const c = corners[i];
+    const prev = corners[i - 1];
+    const dirIn = c.clone().sub(prev).normalize();
+    let end = c.clone();
+    if (i < corners.length - 1) end = c.clone().addScaledVector(dirIn, -FIL);
+    for (let k = 0; k < N; k++) push(lerpV(start, end, k / N));
+    if (i < corners.length - 1) {
+      const next = corners[i + 1];
+      const dirOut = next.clone().sub(c).normalize();
+      const p0 = end, p2 = c.clone().addScaledVector(dirOut, FIL);
+      for (let k = 0; k < N; k++) {
+        const t = k / N;
+        push(p0.clone().multiplyScalar((1 - t) * (1 - t)).addScaledVector(c, 2 * (1 - t) * t).addScaledVector(p2, t * t));
+      }
+      start = p2;
+    } else push(end);
+  }
+  // arc-length resample
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const L = cum[cum.length - 1];
+  const M = 1800, out = [];
+  let j = 0;
+  for (let i = 0; i <= M; i++) {
+    const s = L * i / M;
+    while (j < cum.length - 2 && cum[j + 1] < s) j++;
+    const f = (s - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j]);
+    out.push(lerpV(pts[j], pts[j + 1], f));
+  }
+  return { pts: out, L };
+}
+const path = buildPath();
+
+// Each stroke is its own rounded capsule: white "up + arch" pieces sit in front,
+// lime "down" pieces tuck behind them — the folded-ribbon look of the logo.
+function polyFillet(cs, fil, step) {
+  const pts = [];
+  let start = cs[0].clone();
+  for (let i = 1; i < cs.length; i++) {
+    const c = cs[i], prev = cs[i - 1];
+    const dirIn = c.clone().sub(prev).normalize();
+    let end = c.clone();
+    if (i < cs.length - 1) end = c.clone().addScaledVector(dirIn, -fil);
+    const nn = Math.max(2, Math.ceil(start.distanceTo(end) / step));
+    for (let k = 0; k < nn; k++) pts.push(lerpV(start, end, k / nn));
+    if (i < cs.length - 1) {
+      const dirOut = cs[i + 1].clone().sub(c).normalize();
+      const p2 = c.clone().addScaledVector(dirOut, fil);
+      const nb = 160;
+      for (let k = 0; k < nb; k++) { const t = k / nb; pts.push(end.clone().multiplyScalar((1 - t) * (1 - t)).addScaledVector(c, 2 * (1 - t) * t).addScaledVector(p2, t * t)); }
+      start = p2;
+    } else pts.push(end);
+  }
+  // arc-length resample
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const L = cum[cum.length - 1], M = Math.ceil(L / step), out = [];
+  let j = 0;
+  for (let i = 0; i <= M; i++) {
+    const s = L * i / M;
+    while (j < cum.length - 2 && cum[j + 1] < s) j++;
+    out.push(lerpV(pts[j], pts[j + 1], (s - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j])));
+  }
+  return { pts: out, L };
+}
+function capsule(cs, fil, z, color, u0, u1, geoArr, tuck = 0) {
+  const { pts, L } = polyFillet(cs, fil, 0.006);
+  const n = pts.length, ring = 96;
+  const A = 0.43, B = 0.19, EXP = 2.6, CAP = 0.43;
+  const pos = [], col = [], uu = [], idx = [];
+  const tang = pts.map((p, i) => pts[Math.min(n - 1, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize());
+  for (let i = 0; i < n; i++) {
+    const s = L * i / (n - 1);
+    const dEnd = Math.min(s, L - s);
+    const sc = Math.max(0.015, dEnd < CAP ? Math.sqrt(Math.max(0, 1 - Math.pow((CAP - dEnd) / CAP, 2))) : 1);
+    const t = tang[i], nrm = v3(-t.y, t.x, 0);
+    const c = pts[i].clone(); c.z += z - (tuck ? 0.52 * sstep(L - tuck, L - 0.05, s) : 0);
+    for (let j = 0; j < ring; j++) {
+      const th = j / ring * Math.PI * 2, cs2 = Math.cos(th), sn = Math.sin(th);
+      const ex = Math.sign(cs2) * Math.pow(Math.abs(cs2), 2 / EXP), ey = Math.sign(sn) * Math.pow(Math.abs(sn), 2 / EXP);
+      const p = c.clone().addScaledVector(nrm, ex * A * sc).add(v3(0, 0, ey * B * sc));
+      pos.push(p.x, p.y, p.z); col.push(color.r, color.g, color.b); uu.push(lerp(u0, u1, i / (n - 1)));
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < ring; j++) {
+    const a = i * ring + j, b = i * ring + (j + 1) % ring, c2 = (i + 1) * ring + j, d = (i + 1) * ring + (j + 1) % ring;
+    idx.push(a, c2, b, b, c2, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aU', new THREE.Float32BufferAttribute(uu, 1));
+  g.setIndex(idx); g.computeVertexNormals();
+  geoArr.push(g);
+}
+function buildRibbonParts() {
+  const white = new THREE.Color().setRGB(0.86, 0.885, 0.86, THREE.SRGBColorSpace);
+  const lime = new THREE.Color().setRGB(0.46, 0.75, 0.04, THREE.SRGBColorSpace);
+  const [P0, A1, V, A2, P4] = corners;
+  const along = (a, b, d) => a.clone().add(b.clone().sub(a).normalize().multiplyScalar(d));
+  const geos = [];
+  // white 1: up-stroke + arch, cap tucked just past the apex
+  capsule([P0, A1, along(A1, V, 0.95)], 0.46, 0.0, white, 0.0, 0.30, geos, 0.85);
+  // lime 1: down-stroke, both ends hidden behind the whites
+  capsule([along(A1, V, 0.15), along(V, A1, 0.05)], 0.3, -0.42, lime, 0.24, 0.50, geos);
+  // white 2: bottom fold at V, up-stroke + arch
+  capsule([V, A2, along(A2, P4, 0.95)], 0.46, 0.0, white, 0.48, 0.78, geos, 0.85);
+  // lime 2: right leg
+  capsule([along(A2, P4, 0.15), P4], 0.3, -0.42, lime, 0.72, 1.0, geos);
+  return geos;
+}
+const ribU = { uProg: { value: 0 }, uSolid: { value: 0 }, uSweep: { value: -1000 }, uHeadOn: { value: 1 } };
+const ribMat = new THREE.MeshPhysicalMaterial({
+  vertexColors: true, roughness: 0.16, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.06,
+  sheen: 0.4, sheenColor: new THREE.Color(0x9dff9a), envMapIntensity: 0.6, side: THREE.DoubleSide
+});
+ribMat.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, ribU);
+  sh.vertexShader = 'attribute float aU;\nvarying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vU = aU;');
+  sh.fragmentShader = 'uniform float uProg, uSolid, uSweep, uHeadOn;\nvarying float vU;\n' +
+    sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if (vU > uProg) discard;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float hd = uProg - vU;
+        float headGlow = exp(-hd*hd*1400.0) * uHeadOn;
+        vec3 neonC = mix(vec3(0.05,1.0,0.12), vec3(0.8,1.0,0.75), exp(-hd*14.0));
+        totalEmissiveRadiance += neonC * (1.0 - uSolid) * (1.3 + 4.0*exp(-hd*9.0));
+        totalEmissiveRadiance += vec3(1.0,1.0,0.95) * headGlow * 3.0;
+        float sw = exp(-pow((gl_FragCoord.x + gl_FragCoord.y*0.42 - uSweep)/70.0, 2.0));
+        totalEmissiveRadiance += vec3(1.0) * sw * 1.4 * uSolid;
+        diffuseColor.rgb *= mix(0.15, 1.0, uSolid);`);
+};
+const ribbon = new THREE.Group();
+buildRibbonParts().forEach(g => ribbon.add(new THREE.Mesh(g, ribMat)));
+
+// logo group lives in camera space so the lockup stays framed while the world drifts
+const logo = new THREE.Group();
+const logoPivot = new THREE.Group();
+logo.add(logoPivot);
+logoPivot.add(ribbon);
+logoScene.add(logo);
+
+// lights that only matter for the ribbon
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-3, 5, 6); logoScene.add(key); key.target.position.set(0, 0, -10); logoScene.add(key.target);
+const rim = new THREE.PointLight(0x55ff66, 10, 30, 2); rim.position.set(0, -4, -12); logoScene.add(rim);
+
+// head orb + sparks
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(220,255,220,0.9)'); gr.addColorStop(0.45, 'rgba(80,255,110,0.35)'); gr.addColorStop(1, 'rgba(0,255,60,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+orb.scale.set(1.6, 1.6, 1); logoPivot.add(orb);
+const flare = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, color: 0x9dffa8 }));
+flare.scale.set(10, 0.35, 1); logoPivot.add(flare);
+
+const NSP = 900;
+const spGeo = new THREE.BufferGeometry();
+const spPos = new Float32Array(NSP * 3), spA = new Float32Array(NSP), spS = new Float32Array(NSP);
+spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+spGeo.setAttribute('aA', new THREE.BufferAttribute(spA, 1));
+spGeo.setAttribute('aS', new THREE.BufferAttribute(spS, 1));
+const spMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uTex: { value: dotTex } },
+  vertexShader: `attribute float aA; attribute float aS; varying float vA;
+    void main(){ vA = aA; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = aS * 300.0 / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform sampler2D uTex; varying float vA;
+    void main(){ vec4 c = texture2D(uTex, gl_PointCoord); gl_FragColor = vec4(c.rgb * vec3(0.8,1.0,0.8) * vA * 1.6, c.a * vA); }`
+});
+const sparks = new THREE.Points(spGeo, spMat); sparks.frustumCulled = false; logoPivot.add(sparks);
+const R = rng(7);
+const spData = Array.from({ length: NSP }, () => ({
+  te: R(), // emission fraction along draw
+  vx: (R() - 0.5) * 2.6, vy: (R() - 0.2) * 2.6, vz: (R() - 0.5) * 2.0,
+  life: 0.35 + R() * 0.75, size: 0.04 + R() * 0.11
+}));
+// ambient dust floating in front of the grid in the hero shot
+const NDU = 260;
+const duGeo = new THREE.BufferGeometry();
+const duPos = new Float32Array(NDU * 3), duA = new Float32Array(NDU), duS = new Float32Array(NDU);
+duGeo.setAttribute('position', new THREE.BufferAttribute(duPos, 3));
+duGeo.setAttribute('aA', new THREE.BufferAttribute(duA, 1));
+duGeo.setAttribute('aS', new THREE.BufferAttribute(duS, 1));
+const dust = new THREE.Points(duGeo, spMat); dust.frustumCulled = false; logo.add(dust);
+const R2 = rng(42);
+const duData = Array.from({ length: NDU }, () => ({ x: (R2() - 0.5) * 22, y: (R2() - 0.5) * 12, z: -4 - R2() * 14, ph: R2() * 6.28, sp: 0.1 + R2() * 0.3, s: 0.02 + R2() * 0.06 }));
+
+// ---------- post ----------
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.9, 0.55, 0.62);
+composer.addPass(bloom);
+const logoPass = new RenderPass(logoScene, logoCam); logoPass.clear = false; logoPass.clearDepth = true;
+composer.addPass(logoPass);
+const bloom2 = new UnrealBloomPass(new THREE.Vector2(W, H), 0.3, 0.35, 2.2);
+composer.addPass(bloom2);
+const finalPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uCA: { value: 0 }, uTime: { value: 0 }, uVig: { value: 0.9 }, uFade: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uCA, uTime, uVig, uFade; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime*61.7)*43758.5453); }
+    void main(){
+      vec2 c = vUv - 0.5; float r = length(c);
+      vec2 off = c * uCA * r;
+      vec3 col;
+      col.r = texture2D(tDiffuse, vUv + off).r;
+      col.g = texture2D(tDiffuse, vUv).g;
+      col.b = texture2D(tDiffuse, vUv - off).b;
+      col *= mix(1.0, smoothstep(0.95, 0.25, r), uVig);
+      col += (h(vUv*1000.0) - 0.5) * 0.025;
+      gl_FragColor = vec4(col * uFade, 1.0);
+    }`
+});
+composer.addPass(new OutputPass());
+composer.addPass(finalPass);
+
+// ---------- wordmark (HTML, composited over the canvas) ----------
+const word = document.getElementById('word');
+const flashEl = document.getElementById('flash');
+const LETTERS = 'onica'.split('');
+const FONT_PX = 272;
+let letterEls = [], sheenEls = [];
+async function layoutWord() {
+  await document.fonts.load(`900 ${FONT_PX}px NunitoX`);
+  const cv = document.createElement('canvas').getContext('2d');
+  cv.font = `900 ${FONT_PX}px NunitoX`;
+  const TRACK = 2;
+  const widths = LETTERS.map(l => cv.measureText(l).width);
+  const total = widths.reduce((a, b) => a + b, 0) + TRACK * (LETTERS.length - 1);
+  let x = 846; // left edge of "o"
+  const top = 405;
+  LETTERS.forEach((l, i) => {
+    const e = document.createElement('div'); e.className = 'ltr'; e.textContent = l;
+    e.style.left = x + 'px'; e.style.top = top + 'px'; e.style.fontSize = FONT_PX + 'px';
+    word.appendChild(e); letterEls.push(e);
+    const s = document.createElement('div'); s.className = 'sheen'; s.textContent = l;
+    s.style.left = x + 'px'; s.style.top = top + 'px'; s.style.fontSize = FONT_PX + 'px';
+    word.appendChild(s); sheenEls.push({ el: s, x });
+    x += widths[i] + TRACK;
+  });
+  return total;
+}
+
+// ---------- choreography ----------
+const T = {
+  ignite: [0.25, 0.9], reveal: [0.75, 2.6], fly: [1.2, 4.9], dive: [4.6, 6.2], flash: 6.2,
+  orb: [6.2, 6.6], draw: [6.55, 8.25], solid: [7.9, 8.8], letters: 8.15, sweep: [9.7, 10.9], end: DURATION
+};
+const wellPos = new THREE.Vector2(0, -75);
+
+function cameraAt(t) {
+  let pos, look;
+  if (t < T.flash) {
+    // A: ignition view
+    const pA = v3(0, 5.5, 15), lA = v3(0, 0.2, 0);
+    // B: flyover
+    const fly = eInOut(seg(t, T.fly[0], T.fly[1]));
+    const zf = lerp(15, -44, fly);
+    const pB = v3(Math.sin(t * 0.7) * 2.2, lerp(5.5, 3.6, sstep(1.2, 2.5, t)) + Math.sin(t * 1.3) * 0.35, zf);
+    const lB = v3(Math.sin(t * 0.7 + 0.6) * 1.5, 0.4, zf - 22);
+    const kb = sstep(1.0, 2.4, t);
+    pos = lerpV(pA, pB, kb); look = lerpV(lA, lB, kb);
+    // C: dive into the well
+    const dv = eIn(seg(t, T.dive[0], T.flash));
+    const kd = sstep(T.dive[0], T.dive[0] + 0.9, t);
+    const pC = v3(0, lerp(9, -3.5, dv), lerp(-50, -74.2, dv));
+    const lC = v3(0, -14, -75.2);
+    pos = lerpV(pos, pC, kd); look = lerpV(look, lC, kd);
+  } else {
+    // D: hero framing above the healed fabric, slow push + drift
+    const k = eOut5(seg(t, T.flash, T.flash + 2.2));
+    const drift = seg(t, T.flash, T.end);
+    pos = v3(lerp(-1.5, 1.2, drift), lerp(26, 15.5, k) - drift * 0.6, lerp(-58, -64.5, k) - drift * 0.8);
+    look = v3(lerp(-0.6, 0.4, drift), lerp(-6, -0.5, k), -76.5);
+  }
+  camera.position.copy(pos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(look);
+  // gentle roll during flight / dive
+  const roll = (t < T.flash) ? Math.sin(t * 0.7) * 0.05 * sstep(1.2, 2.5, t) + eIn(seg(t, T.dive[0], T.flash)) * 0.9 : 0;
+  camera.rotateZ(roll);
+}
+
+function pathPoint(u) {
+  const p = path.pts;
+  const f = clamp(u) * (p.length - 1);
+  const i = Math.min(p.length - 2, Math.floor(f));
+  return lerpV(p[i], p[i + 1], f - i);
+}
+
+window.renderAt = function (t) {
+  // grid
+  gridU.uTime.value = t;
+  gridU.uIgnite.value = 60 * eOut(seg(t, T.ignite[0], T.ignite[1]));
+  gridU.uReveal.value = t < T.reveal[0] ? 0 : (t > T.reveal[1] + 0.4 ? 999 : lerp(0, 160, eIn(seg(t, T.reveal[0], T.reveal[1])) * 0.6 + seg(t, T.reveal[0], T.reveal[1]) * 0.4));
+  gridU.uWave.value = lerp(0.15, 0.75, sstep(0.8, 2.8, t)) * (1 - sstep(4.6, 5.6, t) * 0.5) + (t > T.flash ? 0.9 * sstep(T.flash, T.flash + 2.5, t) : 0);
+  const wellIn = sstep(4.2, 5.7, t);
+  const wellOut = t > T.flash ? 1 - eOut(seg(t, T.flash, T.flash + 1.6)) : 1;
+  gridU.uWell.value = wellIn * wellOut;
+  gridU.uShockT.value = Math.max(0, t - T.flash);
+  gridU.uShockAmp.value = t > T.flash ? 2.2 : 0;
+  gridU.uHero.value = sstep(T.flash + 0.8, T.flash + 2.8, t);
+  gridU.uCell.value = t > T.flash ? 0.8 : 1.25;
+  gridU.uDim.value = sstep(T.draw[0], T.letters + 0.8, t);
+  gridU.uPulse.value = t > T.flash ? 0.55 : 1.0;
+  gridU.uFog.value = t > T.flash ? 0.011 : lerp(0.03, 0.017, sstep(0.5, 2.5, t));
+  gridU.uGain.value = (t > T.flash ? lerp(1.4, 1.15, sstep(T.letters, T.letters + 1.5, t)) : 1.0);
+  cameraAt(t);
+  camera.updateMatrixWorld(true);
+  gridU.uCam.value.copy(camera.position);
+
+  // logo placement (camera space)
+  const showLogo = t >= T.flash;
+  logo.visible = showLogo;
+  const LS = 0.72; // overall scale
+  const dolly = eOut5(seg(t, T.orb[0], T.solid[1] + 0.6));
+  logo.position.set(-2.64, 0.0, lerp(-14.5, -10.2, dolly));
+  logo.scale.setScalar(LS);
+  logoPivot.rotation.set(lerp(-0.35, 0, dolly), lerp(0.75, 0, dolly), lerp(0.1, 0, dolly));
+  const settle = seg(t, T.draw[1], T.draw[1] + 0.6);
+  const pop = 1 + Math.sin(settle * Math.PI) * 0.035 * (1 - settle);
+  logoPivot.scale.setScalar(pop);
+
+  const prog = eInOut(seg(t, T.draw[0], T.draw[1]));
+  ribU.uProg.value = t < T.draw[0] ? -0.01 : prog + (t > T.draw[1] ? 0.02 : 0);
+  ribU.uSolid.value = sstep(T.solid[0], T.solid[1], t);
+  ribU.uHeadOn.value = 1 - sstep(T.draw[1] - 0.05, T.draw[1] + 0.2, t);
+  ribU.uSweep.value = lerp(-700, W + 1400, eInOut(seg(t, T.sweep[0], T.sweep[1])));
+  ribMat.envMapIntensity = lerp(0.0, 0.6, ribU.uSolid.value);
+
+  // orb: bursts from the singularity (screen centre), flies to the M start, then rides the head
+  const startP = pathPoint(0);
+  let orbP, orbS = 1.6, orbO = 1;
+  if (t < T.orb[1]) {
+    const k = eInOut(seg(t, T.orb[0], T.orb[1]));
+    const centreLocal = v3(2.64 / LS, 0.0, 0); // screen centre in pivot space (approx.)
+    orbP = lerpV(centreLocal, startP, k); orbP.z += Math.sin(k * Math.PI) * 1.5;
+    orbS = lerp(3.5, 1.4, k);
+  } else {
+    orbP = pathPoint(Math.max(0, ribU.uProg.value)); orbP.z += 0.3;
+    orbS = 0.95 + Math.sin(t * 40) * 0.08;
+    orbO = 1 - sstep(T.draw[1] - 0.05, T.draw[1] + 0.25, t);
+  }
+  orb.position.copy(orbP); orb.scale.set(orbS, orbS, 1); orb.material.opacity = orbO;
+  flare.position.copy(orbP); flare.material.opacity = orbO * 0.8; flare.scale.set(orbS * 7, orbS * 0.25, 1);
+
+  // sparks
+  const drawDur = T.draw[1] - T.draw[0];
+  for (let i = 0; i < NSP; i++) {
+    const d = spData[i];
+    const te = T.draw[0] + d.te * drawDur;
+    const age = t - te;
+    if (age < 0 || age > d.life) { spA[i] = 0; spPos[i * 3 + 2] = -999; continue; }
+    const e = pathPoint(eInOut(d.te));
+    const drag = (1 - Math.exp(-age * 2.2)) / 2.2;
+    spPos[i * 3] = e.x + d.vx * drag;
+    spPos[i * 3 + 1] = e.y + d.vy * drag - 1.8 * age * age;
+    spPos[i * 3 + 2] = e.z + 0.3 + d.vz * drag;
+    spA[i] = Math.pow(1 - age / d.life, 1.5);
+    spS[i] = d.size * 1.0;
+  }
+  spGeo.attributes.position.needsUpdate = true; spGeo.attributes.aA.needsUpdate = true; spGeo.attributes.aS.needsUpdate = true;
+  // dust
+  const dustOn = sstep(T.flash + 0.5, T.flash + 2.5, t);
+  for (let i = 0; i < NDU; i++) {
+    const d = duData[i];
+    duPos[i * 3] = d.x + Math.sin(t * d.sp + d.ph) * 0.4 + t * 0.05;
+    duPos[i * 3 + 1] = d.y + Math.cos(t * d.sp * 0.8 + d.ph) * 0.3 + t * 0.04;
+    duPos[i * 3 + 2] = d.z;
+    duA[i] = dustOn * (0.25 + 0.25 * Math.sin(t * 2 * d.sp + d.ph * 3)) ;
+    duS[i] = d.s;
+  }
+  duGeo.attributes.position.needsUpdate = true; duGeo.attributes.aA.needsUpdate = true; duGeo.attributes.aS.needsUpdate = true;
+
+  // post
+  const fl = t >= T.flash ? Math.exp(-(t - T.flash) * 8.0) : 0;
+  const preFl = t < T.flash ? sstep(T.flash - 0.25, T.flash, t) : 0;
+  bloom.strength = 0.85 + fl * 1.6 + preFl * 1.2;
+  bloom.threshold = t > T.flash ? lerp(0.7, 1.0, sstep(T.flash, T.flash + 1.0, t)) : 0.3;
+  bloom.radius = 0.55;
+  bloom2.strength = 0.25 + 0.6 * (showLogo ? (1 - ribU.uSolid.value) : 0) + fl * 0.5;
+  finalPass.uniforms.uCA.value = 0.0012 + (t < T.flash ? eIn(seg(t, T.dive[0], T.flash)) * 0.05 : 0) + fl * 0.05;
+  finalPass.uniforms.uTime.value = t;
+  finalPass.uniforms.uFade.value = sstep(0.0, 0.25, t);
+  flashEl.style.opacity = (fl * 1.0 + preFl * 0.5).toFixed(3);
+
+  // letters
+  letterEls.forEach((e, i) => {
+    const t0 = T.letters + i * 0.085;
+    const k = seg(t, t0, t0 + 0.75);
+    const kb = eBack(k), ko = eOut5(k);
+    const y = lerp(150, 0, ko);
+    const sc = lerp(0.35, 1, kb);
+    const rot = lerp(-24, 0, ko);
+    const blur = lerp(18, 0, eOut(seg(t, t0, t0 + 0.45)));
+    e.style.opacity = clamp(k * 3).toFixed(3);
+    e.style.transform = `translateY(${y.toFixed(2)}px) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+    e.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+    // sheen: a bright diagonal band passing across the word, in sync with the ribbon glint
+    const sw = ribU.uSweep.value - 520; // roughly align with WebGL sweep (screen x)
+    const s = sheenEls[i];
+    const rel = sw - s.x;
+    s.el.style.backgroundImage = `linear-gradient(105deg, rgba(255,255,255,0) ${rel - 90}px, rgba(210,255,215,0.0) ${rel - 60}px, rgba(255,255,255,0.95) ${rel}px, rgba(190,255,200,0.0) ${rel + 60}px, rgba(255,255,255,0) ${rel + 90}px)`;
+    s.el.style.opacity = e.style.opacity;
+    s.el.style.transform = e.style.transform;
+  });
+
+  composer.render();
+  return true;
+};
+
+window.DURATION = DURATION;
+window._dbg = { bloom, bloom2, logoScene, ribbon, grid, orb, flare, sparks, dust, ribMat, gridU, logo, camera, finalPass };
+layoutWord().then(() => { window.renderAt(0); window.READY = true; });
+</script>
+</body>
+</html>
