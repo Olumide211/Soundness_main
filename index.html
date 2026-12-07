@@ -79,10 +79,10 @@ function curve(pts) {
 
 // ---------------------------------------------------------------- the wave timeline (single source of truth)
 const WZ = curve([[11, 520], [12, 485], [17, 338], [18, 252], [20, 62], [22, -6], [25, -86], [26.2, -112], [28, -165], [30, -225], [34, -380]]);
-const WH = curve([[11.6, 0], [12.2, 1.5], [13.5, 11], [15, 32], [17, 54], [18.5, 60], [20, 48], [22, 42], [25, 35], [26.2, 32], [28, 25], [30, 14], [32, 4]]);
+const WH = curve([[11.6, 0], [12.1, 2], [13.3, 18], [14.8, 44], [17, 62], [18.5, 64], [20, 48], [22, 42], [25, 35], [26.2, 32], [28, 25], [30, 14], [32, 4]]);
 const WC = curve([[12, 0], [15.5, 0.1], [17, 0.28], [18.3, 0.72], [19.3, 1.0], [19.9, 0.62], [20.6, 0.5], [22, 0.55], [24, 0.72], [26, 0.82], [28, 0.95], [30, 1]]);
 const zOff = x => 0.00018 * x * x + 6 * Math.sin(x * 0.011 + 1.3) + 4 * Math.sin(x * 0.023);
-const hMul = x => (0.88 + 0.12 * Math.sin(x * 0.009 + 0.5) + 0.06 * Math.sin(x * 0.031)) * (1 - 0.55 * smooth(500, 950, Math.abs(x)));
+const hMul = x => (0.86 + 0.12 * Math.sin(x * 0.009 + 0.5) + 0.07 * Math.sin(x * 0.031) + 0.05 * Math.sin(x * 0.067 + 2.0)) * (1 - 0.55 * smooth(500, 950, Math.abs(x)));
 const cPh = x => 0.12 * Math.sin(x * 0.013 + 2.0) + 0.05 * Math.sin(x * 0.041);
 const frontZ = (x, t) => WZ(t) + zOff(x);
 const waveV = t => (WZ(t + 0.05) - WZ(t - 0.05)) / 0.1;
@@ -146,6 +146,11 @@ rtMain.depthTexture = new THREE.DepthTexture(16, 16);
 rtMain.depthTexture.type = THREE.UnsignedIntType;
 const rtRefl = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
 const bloom = new UnrealBloomPass(new THREE.Vector2(16, 16), 0.55, 0.55, 1.15);
+// sanitize HDR input so a stray NaN/Inf can never smear across the bloom mip chain
+bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace(
+  'vec4 texel = texture2D( tDiffuse, vUv );',
+  'vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = (any(isnan(texel.rgb)) || any(isinf(texel.rgb))) ? vec3(0.0) : min(texel.rgb, vec3(64.0));');
+bloom.materialHighPassFilter.needsUpdate = true;
 
 // ---------------------------------------------------------------- global uniforms
 const G = {
@@ -180,8 +185,8 @@ float fogAmount(vec3 wp, float dens){
 }
 vec3 fogTint(vec3 wp, vec3 fogCol){
   vec3 rv = normalize(wp - cameraPosition);
-  float s = pow(max(dot(rv, uSunDir), 0.0), 6.0);
-  return mix(fogCol, uFogSunCol, s);
+  float s = pow(max(dot(rv, uSunDir), 0.0), 9.0);
+  return mix(fogCol, uFogSunCol, s * 0.8);
 }
 vec3 applyFog(vec3 col, vec3 wp, vec3 fogCol, float dens){ return mix(col, fogTint(wp, fogCol), fogAmount(wp, dens)); }
 `;
@@ -475,8 +480,8 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.Shader
       if (h < 0.0) col = uHorizon * mix(1.0, 0.85, clamp(-h*4.0, 0.0, 1.0));
       float sd = max(dot(d, uSunDir), 0.0);
       float clear = 1.0 - uStorm;
-      col += uSunGlow * (pow(sd, 5.0) * 0.45 + pow(sd, 48.0) * 1.2) * clear;
-      col += uSunGlow * smoothstep(0.99955, 0.99975, sd) * 30.0 * clear;
+      col += uSunGlow * (pow(sd, 8.0) * 0.3 + pow(sd, 64.0) * 0.8) * clear;
+      col += uSunGlow * smoothstep(0.99955, 0.99975, sd) * 14.0 * clear;
       float cl = 0.0;
       if (h > -0.02) {
         vec2 uv = d.xz / (max(h, 0.0) + 0.09) * 1.25;
@@ -615,7 +620,7 @@ void main(){
   // sun scatter through wave crests
   body += vec3(0.02, 0.09, 0.07) * max(dot(V, -uSunDir), 0.0) * length(uSunCol) * 0.06 * (1.0 + g.x*2.0);
   vec3 col = mix(body, refl, fres);
-  float spec = pow(max(dot(Rv, uSunDir), 0.0), 900.0) * 60.0 + pow(max(dot(Rv, uSunDir), 0.0), 90.0) * 1.2;
+  float spec = pow(max(dot(Rv, uSunDir), 0.0), 900.0) * 5.0 + pow(max(dot(Rv, uSunDir), 0.0), 160.0) * 0.15;
   col += uSunCol * spec * (1.0 - uStorm*0.85) * 0.5;
   // shoreline + storm foam
   float fn = fbm(b * 0.35 + vec2(uTime*0.15, -uTime*0.1));
@@ -626,7 +631,7 @@ void main(){
     float edge = smoothstep(90.0, 0.0, b.y - frontAt(b.x)) * (1.0 - uFloodAll);
     float churn = fbm(vec2(b.x*0.05, b.y*0.03) + vec2(0.0, uTime*0.6));
     float churn2 = fbm(b*0.17 - vec2(uTime*0.2, uTime*0.5));
-    foam = max(foam, smoothstep(0.42, 0.78, churn*0.6 + churn2*0.4 + edge*0.5) * (0.45 + 0.55*edge));
+    foam = max(foam, smoothstep(0.55, 0.85, churn*0.6 + churn2*0.4 + edge*0.35) * (0.25 + 0.45*edge));
     float mud = max(uMud, smoothstep(10.0, -40.0, b.y));
     vec3 mudCol = mix(vec3(0.20, 0.15, 0.09), vec3(0.13, 0.15, 0.11), churn2);
     col = mix(col, mudCol * (amb + uSunCol*0.4)/3.14159 + refl*fres*0.6, mud);
@@ -636,9 +641,6 @@ void main(){
   col = mix(col, vec3(0.85, 0.88, 0.88) * (amb + uSunCol*0.5)/3.14159 * 1.1, foam);
   col += uFlash * 0.25 * fres;
   col = applyFog(col, vWP, uFogCol, uFogDensity);
-  #ifdef WDBG
-  col = WDBG == 1 ? refl : WDBG == 2 ? body*4.0 : vec3(depth*0.1, foam, fres);
-  #endif
   gl_FragColor = vec4(col, 1.0);
 }`;
 function waterUniforms() {
@@ -650,7 +652,7 @@ function waterUniforms() {
 const sea = (() => {
   const n = 420, f = s => Math.sign(s) * (Math.abs(s) * 650 + Math.pow(Math.abs(s), 3) * 5200);
   const g = gridGeo(n, n, (u, v) => ({ p: [f(u * 2 - 1), 0, 150 + f(v * 2 - 1)], uv: [u, v] }));
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: waterUniforms(), vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, defines: params.has('dbg') ? { WDBG: params.get('dbg') } : {} }));
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: waterUniforms(), vertexShader: WATER_VERT, fragmentShader: WATER_FRAG }));
   m.frustumCulled = false; scene.add(m); return m;
 })();
 const flood = (() => {
@@ -735,7 +737,7 @@ const jit = (c, a = 0.15) => { const k = 1 + R(-a, a); return c.map(v => v * k);
 const PART_VERT = /* glsl */`
 attribute vec3 aV; attribute vec4 aT; attribute vec4 aX; attribute vec3 aC;
 uniform float uTime, uPix;
-varying float vA, vSeed, vU; varying vec3 vC, vWP;
+varying float vA, vSeed, vU, vD; varying vec3 vC, vWP;
 void main(){
   float age = uTime - aT.x, life = aT.y;
   if (age < 0.0 || age > life) { gl_Position = vec4(0.0, 0.0, -2.0, 1.0); gl_PointSize = 0.0; return; }
@@ -756,11 +758,11 @@ void main(){
   #else
     vA = smoothstep(0.0, FADEIN, u) * (1.0 - smoothstep(FADEOUT, 1.0, u));
   #endif
-  vC = aC; vSeed = aX.z; vWP = p;
+  vC = aC; vSeed = aX.z; vWP = p; vD = -mv.z;
 }`;
 const PART_FRAG = /* glsl */`
 uniform float uTime, uOpacity, uHalo; uniform vec3 uPartLight, uFogCol; uniform float uFogDensity;
-varying float vA, vSeed, vU; varying vec3 vC, vWP;
+varying float vA, vSeed, vU, vD; varying vec3 vC, vWP;
 ${NOISE_GLSL}
 ${FOG_GLSL}
 void main(){
@@ -768,11 +770,11 @@ void main(){
   float fa = fogAmount(vWP, uFogDensity);
   #if KIND == 0
     float n = vnoise(c*5.0 + vSeed*50.0 + vU*2.0);
-    float a = (1.0 - d*d) * (0.45 + 0.55*n) * vA * uOpacity;
+    float a = (1.0 - d*d) * (0.45 + 0.55*n) * vA * uOpacity * smoothstep(25.0, 140.0, vD);
     vec3 col = mix(vC * uPartLight, fogTint(vWP, uFogCol), fa);
   #elif KIND == 1
     float n = fbm3o(c*2.6 + vSeed*31.0 + vU*0.8);
-    float a = smoothstep(1.0, 0.15, d) * smoothstep(0.25, 0.75, n) * vA * uOpacity;
+    float a = smoothstep(1.0, 0.15, d) * smoothstep(0.25, 0.75, n) * vA * uOpacity * smoothstep(30.0, 150.0, vD);
     vec3 col = mix(vC * uPartLight, fogTint(vWP, uFogCol), fa*0.7);
   #elif KIND == 2
     float n = vnoise(c*4.0 + vSeed*20.0 - vec2(0.0, uTime*3.0));
@@ -783,7 +785,7 @@ void main(){
     vec3 col = vec3(9.0, 4.2, 1.2) * (1.0 - vU*0.6);
   #else
     float fl = 0.8 + 0.2*sin(uTime*9.0 + vSeed*40.0) * sin(uTime*3.7 + vSeed*17.0);
-    float a = pow(1.0 - d, 2.2) * fl * (1.0 - fa) * uHalo;
+    float a = pow(1.0 - d, 2.2) * fl * (1.0 - fa) * uHalo * smoothstep(4.0, 30.0, vD);
     vec3 col = vec3(1.0, 0.46, 0.16) * vC.x;
   #endif
   gl_FragColor = vec4(col, a);
@@ -809,12 +811,12 @@ class Particles {
     scene.add(this.points); return this.points;
   }
 }
-const spray = new Particles(60000, 0, { opacity: 0.85, fadeIn: 0.08, fadeOut: 0.5 });
-const mist = new Particles(9000, 1, { opacity: 0.42, fadeIn: 0.2, fadeOut: 0.55 });
+const spray = new Particles(60000, 0, { opacity: 0.36, fadeIn: 0.08, fadeOut: 0.5 });
+const mist = new Particles(9000, 1, { opacity: 0.09, fadeIn: 0.2, fadeOut: 0.55 });
 const fire = new Particles(5000, 2, { additive: true, fadeIn: 0.08, fadeOut: 0.4 });
 const sparks = new Particles(6000, 3, { additive: true, fadeIn: 0.02, fadeOut: 0.5 });
 const halos = new Particles(4000, 4, { additive: true, defines: { NOFADE: 1 } });
-const haze = new Particles(400, 1, { opacity: 0.13, fadeIn: 0.02, fadeOut: 0.98 });
+const haze = new Particles(400, 1, { opacity: 0.1, fadeIn: 0.02, fadeOut: 0.98 });
 
 // =====================================================================
 //                               TOWN
@@ -894,8 +896,8 @@ const HOUSES = [];
     for (let k = 0; k < 3; k++) { const s = R(0.8, 2.0); debrisChunk.add(W(R(-4, 4), R(1, top - 1), R(-3, 3)), vel(R(2, 9)), h.b + R(0, 0.2), [s, s, s], jit(h.wallCol.map(c => c * 0.85))); }
     for (let k = 0; k < 2; k++) debrisBox.add(W(R(-4, 4), R(1, top), R(-3, 3)), vel(R(4, 12)), h.b + R(0, 0.3), [R(1.5, 3), 0.12, R(0.3, 0.5)], jit(COL.wood));
     const c = W(0, top, 0);
-    for (let k = 0; k < 14; k++) spray.add([c.x + R(-5, 5), c.y + R(-2, 2), c.z + R(-4, 4)], [R(-4, 4), R(4, 14), vw * R(0.3, 0.9)], h.b + R(0, 0.4), R(1.2, 2.4), R(3, 5), R(10, 18), 0.8, 0.4, [0.92, 0.94, 0.95]);
-    for (let k = 0; k < 3; k++) mist.add([c.x + R(-6, 6), c.y + R(-1, 4), c.z + R(-5, 5)], [R(-2, 2), R(1, 3), vw * R(0.1, 0.3)], h.b + R(0, 0.6), R(3, 6), R(14, 20), R(30, 50), 0.3, 0, [0.86, 0.87, 0.86]);
+    for (let k = 0; k < 6; k++) spray.add([c.x + R(-5, 5), c.y + R(-2, 2), c.z + R(-4, 4)], [R(-4, 4), R(4, 14), vw * R(0.3, 0.9)], h.b + R(0, 0.4), R(1.0, 2.0), R(2, 4), R(5, 9), 0.8, 0.4, [0.92, 0.94, 0.95]);
+    for (let k = 0; k < 1; k++) mist.add([c.x + R(-6, 6), c.y + R(-1, 4), c.z + R(-5, 5)], [R(-2, 2), R(1, 3), vw * R(0.1, 0.3)], h.b + R(0, 0.6), R(3, 6), R(14, 20), R(30, 50), 0.3, 0, [0.86, 0.87, 0.86]);
     if (rnd() < 0.13) {
       const t0 = h.b + R(0.05, 0.35);
       FIRE_EVENTS.push({ p: c.clone(), t: t0, s: 0.6 });
@@ -1170,7 +1172,7 @@ function shipKit() {
 let FACE = null;
 const SHIPS = [];
 {
-  const fixed = [[-85, 128, 0.35, 1.15], [-45, 96, -0.25, 1.2], [-138, 134, 2.75, 1.1], [-112, 92, 1.2, 1.0], [42, 72, 0.9, 1.1], [8, 205, 2.2, 1.3], [-150, 160, 0.1, 1.05]];
+  const fixed = [[-85, 128, 0.35, 1.15], [-36, 62, -0.25, 1.2], [-138, 134, 2.75, 1.1], [-112, 92, 1.2, 1.0], [42, 72, 0.9, 1.1], [8, 205, 2.2, 1.3], [-150, 160, 0.1, 1.05]];
   for (const f of fixed) SHIPS.push({ x: f[0], z: f[1], hd: f[2], sc: f[3] });
   let tries = 0;
   while (SHIPS.length < 72 && tries++ < 8000) {
@@ -1203,10 +1205,10 @@ function ctrl(c) {
   return [
     [-2.4, -0.07, 0.0, 0], [-1.5, -0.01, 0.05, 0], [-0.85, 0.04, 0.25, 0], [-0.42, 0.15, 0.55, 0.05],
     [-0.17 - 0.04 * c, 0.40, 0.12, 0.15], [-0.09 - 0.12 * c, 0.68, 0.1, 0.35],
-    [-0.12 - 0.32 * c, 0.86 - 0.03 * c, 0.25, 0.75], [-0.18 - 0.62 * c, 0.87 - 0.31 * c, 0.55, 0.95],
-    [-0.21 - 0.78 * c, 0.80 - 0.58 * c, 0.9, 1.0], [-0.17 - 0.66 * c, 0.93 - 0.31 * c, 0.95, 0.9],
-    [-0.10 - 0.36 * c, 1.0 - 0.06 * c, 1.0, 0.7], [0.04 - 0.08 * c, 1.04, 0.95, 0.55],
-    [0.33, 0.95, 0.6, 0.25], [0.9, 0.6, 0.3, 0.05], [1.6, 0.22, 0.12, 0], [2.6, 0.03, 0.04, 0], [3.5, -0.07, 0, 0],
+    [-0.12 - 0.32 * c, 0.86 - 0.03 * c, 0.2, 0.8], [-0.18 - 0.62 * c, 0.87 - 0.31 * c, 0.35, 0.95],
+    [-0.21 - 0.78 * c, 0.80 - 0.58 * c, 0.92, 1.0], [-0.17 - 0.66 * c, 0.93 - 0.31 * c, 0.7, 0.95],
+    [-0.10 - 0.36 * c, 1.0 - 0.06 * c, 0.62, 0.8], [0.04 - 0.08 * c, 1.04, 0.55, 0.6],
+    [0.33, 0.95, 0.3, 0.3], [0.9, 0.6, 0.12, 0.05], [1.6, 0.22, 0.05, 0], [2.6, 0.03, 0.04, 0], [3.5, -0.07, 0, 0],
   ];
 }
 function crSample(P, per) {
@@ -1272,7 +1274,7 @@ const waveMat = new THREE.ShaderMaterial({
     ${NOISE_GLSL}
     ${FOG_GLSL}
     void main(){
-      vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
+      vec3 N = dot(vN, vN) > 1e-8 ? normalize(vN) : vec3(0.0, 1.0, 0.0); if (!gl_FrontFacing) N = -N;
       vec3 V = normalize(cameraPosition - vWP);
       float n1 = fbm(vUv * vec2(4.0, 2.2) + vec2(0.0, uTime * 0.35));
       float n2 = fbm(vUv * vec2(9.0, 5.0) - vec2(uTime * 0.2, uTime * 0.6));
@@ -1284,19 +1286,26 @@ const waveMat = new THREE.ShaderMaterial({
       float diff = max(dot(N, uSunDir), 0.0);
       vec3 light = (amb + uSunCol * diff) / 3.14159;
       float hgt = clamp(vWP.y / max(uWaveH, 1.0), 0.0, 1.2);
-      vec3 body = mix(vec3(0.015, 0.08, 0.09), vec3(0.03, 0.17, 0.17), smoothstep(0.0, 0.8, hgt)) * light * 2.2;
       float thin = vFT.y;
       float back = pow(max(dot(-V, uSunDir), 0.0), 2.0);
-      vec3 glow = vec3(0.04, 0.62, 0.55) * (thin * 0.9 + smoothstep(0.45, 1.0, hgt) * 0.35) * (0.5 + n1) ;
-      vec3 sss = glow * (length(amb) * 0.38 + length(uSunCol) * (0.08 + 0.35 * back)) ;
+      // deep teal body, brighter toward the top, streaked by the flow down the face
+      float streakN = fbm(vec2(vUv.x * 5.0, vUv.y * 0.55 - uTime * 0.5));
+      vec3 deep = vec3(0.006, 0.045, 0.055), mid = vec3(0.02, 0.17, 0.17);
+      vec3 body = mix(deep, mid, smoothstep(0.05, 0.85, hgt)) * (light * 3.2 + 0.035) * (0.65 + 0.7 * streakN);
+      // translucent cyan where the water is thin (lip, crest), stronger when backlit
+      vec3 cyan = vec3(0.06, 0.72, 0.62);
+      float tr = smoothstep(0.45, 1.0, thin) * (0.55 + 0.45 * n1) + smoothstep(0.7, 1.0, hgt) * 0.18;
+      vec3 sss = cyan * tr * (length(amb) * 0.22 + length(uSunCol) * (0.06 + 0.3 * back) + 0.05);
       vec3 col = body + sss;
-      col = mix(col, skyR, fres * 0.55);
+      col = mix(col, skyR, fres * 0.28);
       col += uSunCol * pow(max(dot(Rv, uSunDir), 0.0), 120.0) * 0.6;
+      // foam: crest + lip + base whitewater, and thin streaks running down the face
       float fN = fbm(vUv * vec2(3.0, 6.0) + vec2(n2 * 0.6, uTime * 0.55));
-      float foam = smoothstep(0.42, 0.8, vFT.x * (0.55 + 0.6 * uFoamAmt) + (fN - 0.5) * 0.9);
-      float streak = smoothstep(0.55, 0.85, fbm(vec2(vUv.x * 7.0, vUv.y * 0.7 + uTime * 0.45))) * smoothstep(0.08, 0.5, hgt) * 0.7 * uFoamAmt;
-      foam = clamp(max(foam, streak * (1.0 - thin * 0.5)), 0.0, 1.0);
-      vec3 foamCol = vec3(0.9, 0.94, 0.95) * (amb * 1.15 + uSunCol * (0.25 + 0.75 * diff)) / 3.14159 * 1.25;
+      float foam = smoothstep(0.62, 0.86, vFT.x * (0.6 + 0.5 * uFoamAmt) + (fN - 0.5) * 1.25);
+      float face = smoothstep(0.05, 0.3, thin) * (1.0 - smoothstep(0.6, 0.9, thin));
+      float streak = smoothstep(0.62, 0.82, streakN) * face * smoothstep(0.1, 0.5, hgt) * 0.75 * uFoamAmt;
+      foam = clamp(max(foam, streak), 0.0, 1.0);
+      vec3 foamCol = vec3(0.88, 0.93, 0.94) * (amb * 1.1 + uSunCol * (0.25 + 0.75 * diff)) / 3.14159;
       col = mix(col, foamCol, foam);
       col += uFlash * 0.2 * (fres + foam);
       float alpha = clamp(mix(0.94, 0.72, thin) + foam * 0.5, 0.0, 1.0);
@@ -1321,7 +1330,7 @@ function updateWave(t) {
       const k = j * 5, o = i * NP + j;
       const foam = lerp(A[k + 2], B[k + 2], f);
       let z = lerp(A[k], B[k], f) * Hx + fz, y = lerp(A[k + 1], B[k + 1], f) * Hx;
-      y += Hx * 0.018 * Math.sin(x * 0.09 + j * 0.55 + t * 2.7) * foam;
+      y += Hx * (0.026 * Math.sin(x * 0.09 + j * 0.55 + t * 2.7) + 0.014 * Math.sin(x * 0.23 - j * 0.9 + t * 4.1)) * (0.3 + foam);
       z += Hx * 0.012 * Math.sin(x * 0.05 + j * 0.3 - t * 2.1) * foam;
       P[o * 3] = x + Hx * 0.01 * Math.sin(j * 0.4 + t * 3 + x * 0.02) * foam; P[o * 3 + 1] = y; P[o * 3 + 2] = z;
       U[o * 2] = x / 45; U[o * 2 + 1] = lerp(A[k + 4], B[k + 4], f) * Hx / 45;
@@ -1376,13 +1385,13 @@ function addShipLantern(s, L) { (SHIP_LANTERNS ||= []).push({ s, l: new THREE.Ve
 // ---------------------------------------------------------------- wave spray / plume / mist (precomputed births)
 {
   const white = [0.93, 0.95, 0.96];
-  for (let i = 0; i < 42000; i++) {
+  for (let i = 0; i < 9000; i++) {
     const b = R(12.8, 28.0), H0 = WH(b); if (rnd() > clamp(H0 / 45, 0.06, 1)) continue;
     const x = R(-680, 680), Hx = H0 * hMul(x), cx = clamp(WC(b) + cPh(x), 0, 1), ci = Math.round(cx * (NC - 1)), tab = PROF[ci];
     const tip = cx > 0.45 && rnd() < 0.45, j = tip ? JTIP[ci] : JCREST[ci];
     const z = frontZ(x, b) + tab[j * 5] * Hx, y = tab[j * 5 + 1] * Hx, vw = waveV(b);
     const k = 0.5 + Hx / 80;
-    spray.add([x + R(-5, 5), y + R(-1, 1.5), z + R(-2, 2)], [R(-3, 3), tip ? R(-3, 6) : R(3, 15) * (0.4 + Hx / 60), vw * R(0.75, 1.1) + R(-5, 4)], b, R(1.2, 2.8), R(2.5, 4.5) * k, R(9, 18) * k, 0.9, 0.35, white, 0.3);
+    spray.add([x + R(-5, 5), y + R(-1, 1.5), z + R(-2, 2)], [R(-3, 3), tip ? R(-3, 6) : R(3, 15) * (0.4 + Hx / 60), vw * R(0.75, 1.1) + R(-5, 4)], b, R(1.2, 2.8), R(1.5, 3) * k, R(5, 11) * k, 0.9, 0.35, white, 0.3);
   }
   // impact plumes where the lip lands
   for (let i = 0; i < 9000; i++) {
@@ -1393,16 +1402,16 @@ function addShipLantern(s, L) { (SHIP_LANTERNS ||= []).push({ s, l: new THREE.Ve
     spray.add([x + R(-6, 6), floor + R(0, 2), z + R(-3, 3)], [R(-5, 5), R(14, 42) * (Hx / 50), vw * R(0.3, 0.9)], b, R(1.8, 3.6), R(4, 7), R(16, 30), 0.5, 0.5, [0.9, 0.92, 0.93], floor);
   }
   // mist rolling behind the crest
-  for (let i = 0; i < 5200; i++) {
+  for (let i = 0; i < 2600; i++) {
     const b = R(16.5, 30.0), H0 = Math.max(WH(Math.min(b, 28)), 12);
     const x = R(-560, 560), z = frontZ(x, Math.min(b, 28.5)) + R(-0.2, 1.6) * H0, vw = waveV(Math.min(b, 28));
-    mist.add([x, R(2, 0.75 * H0), z], [R(-2, 2), R(0.5, 3), vw * R(0.12, 0.4)], b, R(4, 8.5), R(24, 40), R(55, 95), 0.3, 0, [0.88, 0.9, 0.9]);
+    mist.add([x, R(2, 0.6 * H0), z + 0.5 * H0], [R(-2, 2), R(0.5, 3), vw * R(0.12, 0.4)], b, R(4, 8.5), R(20, 32), R(40, 70), 0.3, 0, [0.88, 0.9, 0.9]);
   }
   // aftermath mist over the drowned town
-  for (let i = 0; i < 900; i++) mist.add([R(-320, 320), R(FLOOD_L + 1, 22), R(-240, 120)], [R(-1.5, 1.5), R(0.2, 1.0), R(-2, 0)], R(25.5, 30), R(6, 11), R(30, 45), R(60, 100), 0.25, 0, [0.82, 0.8, 0.76]);
+  for (let i = 0; i < 140; i++) mist.add([R(-320, 320), R(FLOOD_L + 1, 14), R(-240, 120)], [R(-1.5, 1.5), R(0.2, 1.0), R(-2, 0)], R(25.5, 30), R(6, 11), R(30, 45), R(60, 100), 0.25, 0, [0.82, 0.8, 0.76]);
   // golden haze banks (static, long lived) over the water and between the peaks
   for (let i = 0; i < 220; i++) {
-    const far = rnd() < 0.75;
+    const far = true;
     const x = far ? R(-1400, 1400) : R(-700, 700), z = far ? R(-1300, -380) : R(420, 1100);
     haze.add([x, far ? R(20, 120) : R(4, 20), z], [R(-1, 1), 0, R(-1, 1)], -5, 60, far ? R(260, 420) : R(120, 200), far ? R(300, 460) : R(140, 220), 0.05, 0, [1.0, 0.93, 0.85]);
   }
@@ -1446,10 +1455,10 @@ const SHOTS = [
   { t0: 3, t1: 6, fov: 40, ap: 0.7, sh: [-40, 60, 140], shake: 0.03, cam: u => V3(lerp(-112, -22, u), 2.4 + 0.25 * Math.sin(u * 5), lerp(172, 165, u)), tgt: u => V3(lerp(-112, -22, u) + 55, 8, -40) },
   { t0: 6, t1: 10, fov: 44, ap: 0.25, sh: [-20, -100, 170], shake: 0.04, cam: u => V3(lerp(-48, -22, u), lerp(58, 40, u), lerp(-235, -15, u)), tgt: u => V3(lerp(-10, 12, u), lerp(10, 6, u), lerp(-95, 160, u)) },
   { t0: 10, t1: 12, fov: 42, ap: 0.7, sh: [30, 70, 90], shake: 0.02, cam: u => V3(29.6, lerp(2.5, 9.5, u), lerp(12, 17, u)), tgt: u => V3(lerp(36, 31, u), lerp(5, 11, u), 140) },
-  { t0: 12, t1: 17, fov: 28, ap: 0.3, sh: [0, 160, 210], shake: 0.12, cam: u => V3(lerp(-16, -10, u), lerp(3.0, 3.8, u), lerp(18, 30, u)), tgt: u => V3(lerp(8, 12, u), lerp(12, 30, u), 420) },
-  { t0: 17, t1: 20, fov: 40, ap: 0.18, sh: [0, 150, 230], shake: 0.45, cam: u => V3(lerp(-250, -225, u), lerp(135, 122, u), lerp(250, 190, u)), tgt: u => V3(20, 4, lerp(225, 85, u)) },
-  { t0: 20, t1: 22, fov: 52, ap: 0.55, sh: [0, -40, 75], shake: 0.22, cam: u => V3(0.4, lerp(2.0, 2.4, u), lerp(-38, -54, u)), tgt: u => V3(0, lerp(12, 17, u), 60) },
-  { t0: 22, t1: 25, fov: 40, ap: 0.18, sh: [0, -60, 190], shake: 0.32, cam: u => V3(lerp(255, 245, u), lerp(96, 90, u), lerp(10, -12, u)), tgt: u => V3(-10, 6, lerp(-48, -82, u)) },
+  { t0: 12, t1: 17, fov: u => lerp(30, 21, u), ap: 0.3, sh: [0, 160, 210], shake: 0.12, cam: u => V3(lerp(-16, -10, u), lerp(2.6, 3.0, u), lerp(18, 30, u)), tgt: u => V3(lerp(8, 12, u), lerp(10, 30, u), 420) },
+  { t0: 17, t1: 20, fov: 42, ap: 0.18, sh: [-40, 130, 230], shake: 0.45, cam: u => V3(lerp(-305, -290, u), lerp(118, 108, u), lerp(10, 0, u)), tgt: u => V3(lerp(-20, 0, u), lerp(20, 12, u), lerp(230, 120, u)) },
+  { t0: 20, t1: 22, fov: 52, ap: 0.55, sh: [0, -40, 75], shake: 0.22, cam: u => V3(0.4, lerp(4.5, 5.0, u), lerp(-38, -54, u)), tgt: u => V3(0, lerp(16, 21, u), 60) },
+  { t0: 22, t1: 25, fov: 42, ap: 0.18, sh: [0, -60, 190], shake: 0.32, cam: u => V3(lerp(215, 205, u), lerp(84, 78, u), lerp(-175, -182, u)), tgt: u => V3(lerp(-20, -10, u), 8, lerp(-30, -60, u)) },
   { t0: 25, t1: 28, fov: 40, ap: 0.4, sh: [0, -120, 100], shake: 0.38, cam: u => V3(lerp(-132, -124, u), lerp(33, 31, u), lerp(-188, -184, u)), tgt: u => V3(0, lerp(33, 28, u), lerp(-140, -92, u)) },
   { t0: 28, t1: 31, fov: 42, ap: 0.12, sh: [0, -70, 270], shake: 0.02, cam: () => V3(-150, 74, 125), tgt: () => V3(0, 4, -95) },
 ];
@@ -1474,7 +1483,7 @@ function mixPal(a, b, t) { const o = {}; for (const k of Object.keys(a)) o[k] = 
 const _m = new THREE.Matrix4();
 function update(t) {
   G.uTime.value = t;
-  const rise = smooth(0, 3.2, t), storm = smooth(11.8, 16.5, t), after = t >= 28 ? 1 : 0;
+  const rise = smooth(0, 3.2, t), storm = smooth(11.8, 15.2, t), after = t >= 28 ? 1 : 0;
   // --- sun & palette
   const el = lerp(-0.015, 0.1, rise) + 0.035 * smooth(3.2, 12, t);
   G.uSunDir.value.set(0.8 * Math.cos(el), Math.sin(el), -0.6 * Math.cos(el)).normalize();
@@ -1485,13 +1494,13 @@ function update(t) {
   G.uFlash.value = flash; G.uStorm.value = after ? 0.75 : storm; G.uRise.value = rise;
   G.uZenith.value.copy(P.zen); G.uHorizon.value.copy(P.hor); G.uSunGlow.value.copy(P.glow).multiplyScalar(lerp(0.6, 1, rise));
   G.uFogCol.value.copy(P.fog); G.uFogSunCol.value.copy(P.fogSun);
-  G.uFogDensity.value = lerp(lerp(0.0012, 0.00085, rise), 0.0028, storm) + after * 0.0008;
+  G.uFogDensity.value = lerp(lerp(0.0012, 0.00085, rise), 0.0017, storm) - after * 0.0006;
   G.uFogK.value = lerp(0.013, 0.007, storm); G.uFogMin.value = lerp(0.00006, 0.0002, storm);
   scene.fog.color.copy(P.fog); scene.fog.density = G.uFogDensity.value;
   const sunI = P.sunI * smooth(-0.04, 0.05, el);
   sun.color.copy(P.sun); sun.intensity = sunI; G.uSunCol.value.copy(P.sun).multiplyScalar(sunI);
-  hemi.color.copy(P.sky); hemi.groundColor.copy(P.gnd); hemi.intensity = P.hemiI + flash * 2.5;
-  G.uAmbSky.value.copy(P.sky).multiplyScalar(P.hemiI + flash * 2.5); G.uAmbGround.value.copy(P.gnd).multiplyScalar(P.hemiI);
+  hemi.color.copy(P.sky); hemi.groundColor.copy(P.gnd); hemi.intensity = P.hemiI + flash * 1.5;
+  G.uAmbSky.value.copy(P.sky).multiplyScalar(P.hemiI + flash * 1.5); G.uAmbGround.value.copy(P.gnd).multiplyScalar(P.hemiI);
   G.uPartLight.value.copy(G.uAmbSky.value).multiplyScalar(0.55).add(_c.copy(G.uSunCol.value).multiplyScalar(0.22)).add(_c.setRGB(0.04, 0.04, 0.04));
   G.uHalo.value = lerp(0.8, 1.3, storm);
   M.plaster.emissiveIntensity = Mb.plaster.emissiveIntensity = lerp(0.18, 0.9, storm);
@@ -1522,7 +1531,8 @@ function update(t) {
   const sk = S.shake * (S.t0 >= 17 ? 1 : 1) * (1 + (S.t0 === 12 ? smooth(14, 17, t) * 2 : 0));
   const cp = S.cam(u).add(shake(t, sk)), tp = S.tgt(u).add(shake(t + 3.1, sk * 2));
   camera.position.copy(cp); camera.lookAt(tp);
-  if (camera.fov !== S.fov) { camera.fov = S.fov; camera.updateProjectionMatrix(); }
+  const fov = typeof S.fov === 'function' ? S.fov(u) : S.fov;
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camState.focus = cp.distanceTo(tp); camState.ap = S.ap;
   // shadow frustum per shot
   const sc = V3(S.sh[0], 0, S.sh[1]), hs = S.sh[2];
@@ -1541,7 +1551,7 @@ function update(t) {
   for (const e of FIRE_EVENTS) { const a = t - e.t; if (a < 0 || a > 1.4) continue; const k = e.s * Math.exp(-a * 3.2) * (0.75 + 0.25 * Math.sin(a * 60)); if (k > fi) { fi = k; fp = e.p; } }
   if (fp) { fireLight.position.copy(fp); fireLight.intensity = fi * 9000; } else fireLight.intensity = 0;
   // --- exposure / post
-  renderer.toneMappingExposure = lerp(0.75, 1.0, rise) * (1 + flash * 0.25) * lerp(1, 1.25, storm);
+  renderer.toneMappingExposure = lerp(0.75, 1.0, rise) * (1 + flash * 0.25) * lerp(1, 1.25, storm) * (after ? 0.78 : 1);
   post.uniforms.uFade.value = smooth(0, 0.9, t) * (1 - smooth(29.35, 30, t));
   post.uniforms.uTime.value = t;
   post.uniforms.uStorm.value = storm;
@@ -1564,14 +1574,16 @@ const post = new THREE.ShaderMaterial({
       float z = linZ(texture2D(tDepth, vUv).x);
       float c = coc(z);
       vec3 col = texture2D(tColor, vUv).rgb;
+      if (any(isnan(col))) col = vec3(0.0);
       if (c > 0.6) {
-        vec3 acc = col; float ws = 1.0;
+        vec3 acc = min(col, vec3(2.5)); float ws = 1.0;
         for (int i = 0; i < 16; i++) {
           float a = float(i) * 2.39996; float r = sqrt((float(i) + 0.5) / 16.0);
           vec2 o = vec2(cos(a), sin(a)) * r * c / uRes;
           float z2 = linZ(texture2D(tDepth, vUv + o).x);
           float w = z2 >= z - 0.5 ? 1.0 : clamp(coc(z2) / c, 0.0, 1.0);
-          acc += texture2D(tColor, vUv + o).rgb * w; ws += w;
+          vec3 tc = min(texture2D(tColor, vUv + o).rgb, vec3(2.5)); if (any(isnan(tc))) { tc = vec3(0.0); w = 0.0; }
+          acc += tc * w; ws += w;
         }
         col = acc / ws;
       }
@@ -1661,6 +1673,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   if (!ready) return;
   const t = FREEZE !== null ? FREEZE : Math.min((now - start) / 1000 * SPEED, 30);
+  window.__filmTime = t;
   const t0 = performance.now();
   update(t); renderFrame();
   // adaptive resolution (does not touch the timeline)
@@ -1676,8 +1689,7 @@ layout();
 update(FREEZE ?? 0);
 renderer.compile(scene, camera);
 renderFrame();
-window.__dbg = { scene, camera, THREE, sea, flood };
-window.__ready = true;
+window.__ready = true; // lets automated capture know the first frame is up
 ready = true; restart();
 requestAnimationFrame(loop);
 </script>
