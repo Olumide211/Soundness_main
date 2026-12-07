@@ -43,5 +43,5 @@ Output: `/out/event_horizon_opus55.mp4`. Also copied to `out/event_horizon_opus5
 - SwiftShader ran WebGL on a single core per browser, so I rendered with 4 parallel processes to a PNG sequence and encoded once with ffmpeg.
 
 ## Build time and cost
-- Roughly 2 hours wall clock, of which about 70 minutes was the final CPU-only render.
+- Roughly 1.5 hours wall clock, of which about 45 minutes was the final CPU-only render.
 - Token count and cost are not available from inside the session.
