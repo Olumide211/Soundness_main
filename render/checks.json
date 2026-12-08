@@ -1,0 +1,69 @@
+{
+ "format": {
+  "duration": "60.000000",
+  "size": "680113870",
+  "bit_rate": "90681849"
+ },
+ "streams": [
+  {
+   "index": 0,
+   "codec_name": "h264",
+   "profile": "High",
+   "width": 1920,
+   "height": 1080,
+   "pix_fmt": "yuv420p",
+   "r_frame_rate": "30/1",
+   "avg_frame_rate": "30/1",
+   "duration": "60.000000",
+   "bit_rate": "90485674",
+   "nb_frames": "1800",
+   "nb_read_frames": "1800"
+  },
+  {
+   "index": 1,
+   "codec_name": "aac",
+   "profile": "LC",
+   "sample_rate": "48000",
+   "channels": 2,
+   "channel_layout": "stereo",
+   "r_frame_rate": "0/0",
+   "avg_frame_rate": "0/0",
+   "duration": "60.000000",
+   "bit_rate": "187431",
+   "nb_frames": "2814",
+   "nb_read_frames": "2813"
+  }
+ ],
+ "faststart": true,
+ "volumeAfterCut": {
+  "mean": -91,
+  "max": -91
+ },
+ "volumeWhole": {
+  "mean": -19.1,
+  "max": -2.7
+ },
+ "ebur128": {
+  "integrated": -16.1,
+  "lra": 8.8,
+  "truePeak": -2.7
+ },
+ "lumaAt": {
+  "56.9": 54.7368,
+  "57.1": 16,
+  "58.2": 25.0328,
+  "59.5": 25.7045
+ },
+ "checks": {
+  "video h264 1920x1080": true,
+  "yuv420p": true,
+  "30 fps": true,
+  "1800 frames": true,
+  "audio aac 48k stereo": true,
+  "audio ~192 kb/s": true,
+  "faststart (moov first)": true,
+  "duration 60.0 s": true,
+  "silence after 57 s (≤ -50 dB)": true,
+  "black after 57 s (title aside)": true
+ }
+}
