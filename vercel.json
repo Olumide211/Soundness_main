@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo 'static site: nothing to install'",
+  "buildCommand": "rm -rf dist && mkdir -p dist/audio && cp -r assets vendor dist/ && cp audio/cues.json dist/audio/ && cp no-reflection.html dist/ && cp no-reflection.html dist/index.html",
+  "outputDirectory": "dist",
+  "headers": [
+    { "source": "/(assets|vendor)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}

@@ -6,3 +6,4 @@ render/motion_*.mp4
 audio/.mix_tmp/
 stills/dbg/
 *.tmp
+dist/
