@@ -1,0 +1,8 @@
+node_modules/
+frames/
+frames_test/
+render/video_only.mp4
+render/motion_*.mp4
+audio/.mix_tmp/
+stills/dbg/
+*.tmp

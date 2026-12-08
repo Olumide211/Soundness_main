@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NO REFLECTION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: 'Cinzel'; src: url('assets/fonts/Cinzel-Variable.ttf') format('truetype'); font-weight: 400 900; }
+@font-face { font-family: 'UnifrakturMaguntia'; src: url('assets/fonts/UnifrakturMaguntia-Book.ttf') format('truetype'); }
+@font-face { font-family: 'IM Fell English'; src: url('assets/fonts/IMFellEnglish-Regular.ttf') format('truetype'); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: default; }
+canvas#view { display: block; }
+#start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+  background: radial-gradient(ellipse at center, #0b1018 0%, #000 75%); color: #d8dde6; font-family: 'Cinzel', serif; letter-spacing: 0.3em; cursor: pointer; z-index: 10; user-select: none; }
+#start .t { font-family: 'UnifrakturMaguntia', serif; font-size: 64px; letter-spacing: 0.04em; color: #eef1f5; text-shadow: 0 0 18px rgba(150,180,230,0.35); }
+#start .s { font-size: 14px; opacity: 0.75; }
+#start .h { font-size: 11px; opacity: 0.45; letter-spacing: 0.18em; }
+#mode { position: fixed; right: 14px; bottom: 12px; font: 11px 'Cinzel', serif; letter-spacing: 0.2em; color: rgba(220,225,235,0.45); z-index: 5; pointer-events: none; }
+#loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #8b96a8; font: 12px 'Cinzel', serif; letter-spacing: 0.3em; z-index: 11; pointer-events: none; }
+body.render #start, body.render #mode, body.render #loading { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/",
+  "three/examples/jsm/": "./vendor/three/addons/",
+  "postprocessing": "./vendor/postprocessing/postprocessing.js",
+  "n8ao": "./vendor/n8ao/N8AO.js"
+} }
+</script>
+</head>
+<body>
+<div id="loading">LOADING</div>
+<div id="start" style="display:none"><div class="t">No Reflection</div><div class="s">CLICK TO START</div><div class="h">C — toggle cinematic / free roam &nbsp;·&nbsp; WASD + mouse &nbsp;·&nbsp; shift to run</div></div>
+<div id="mode"></div>
+<script type="module">

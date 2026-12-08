@@ -1,0 +1,2204 @@
+{
+ "fps": 30,
+ "duration": 60,
+ "cut": 57,
+ "sampleRate": 48000,
+ "cues": [
+  {
+   "fadeIn": 1.2,
+   "fadeOut": 1.4,
+   "loop": true,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -7,
+   "file": "assets/audio/ambience/wind_cold_loop.ogg",
+   "start": 0,
+   "end": 36.4,
+   "trimEnd": 30,
+   "env": [
+    [
+     0,
+     -2
+    ],
+    [
+     8,
+     -4
+    ],
+    [
+     18,
+     -5
+    ],
+    [
+     26,
+     -3
+    ],
+    [
+     33,
+     0
+    ],
+    [
+     35.2,
+     0
+    ]
+   ]
+  },
+  {
+   "fadeIn": 2,
+   "fadeOut": 2,
+   "loop": true,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -12,
+   "file": "assets/audio/ambience/market_murmur_loop.ogg",
+   "start": 0,
+   "end": 35.5,
+   "trimEnd": 30,
+   "env": [
+    [
+     0,
+     -18
+    ],
+    [
+     5,
+     -12
+    ],
+    [
+     9,
+     0
+    ],
+    [
+     16,
+     0
+    ],
+    [
+     21,
+     -4
+    ],
+    [
+     26,
+     -9
+    ],
+    [
+     29,
+     -16
+    ],
+    [
+     33,
+     -24
+    ],
+    [
+     35.5,
+     -30
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 0.83
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.003,
+   "gainDb": -21.8,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 1.047
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 1.28
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.056,
+   "gainDb": -21.362,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 1.53
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 1.715
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.046,
+   "gainDb": -21.251,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 1.947
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 2.227
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.109,
+   "gainDb": -21.207,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 2.33
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.095,
+   "gainDb": -21.272,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 2.697
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 2.747
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.163,
+   "gainDb": -21.255,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 3.08
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 3.253
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.147,
+   "gainDb": -21.254,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 3.463
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 3.75
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.22,
+   "gainDb": -21.073,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 3.913
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 4.242
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.217,
+   "gainDb": -20.809,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 4.43
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 4.722
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.304,
+   "gainDb": -20.438,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 4.963
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 5.197
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.307,
+   "gainDb": -20.114,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 5.48
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 5.667
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.398,
+   "gainDb": -19.744,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 6.013
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.163,
+   "gainDb": -27.098,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 6.063
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 6.133
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.404,
+   "gainDb": -19.366,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 6.563
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 6.587
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.147,
+   "gainDb": -25.943,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 6.63
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 7.035
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.489,
+   "gainDb": -19.006,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 7.097
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.165,
+   "gainDb": -24.757,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 7.147
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 7.488
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.484,
+   "gainDb": -18.636,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 7.663
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.136,
+   "gainDb": -23.297,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 7.68
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 7.96
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.532,
+   "gainDb": -18.381,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 8.213
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.132,
+   "gainDb": -21.624,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 8.263
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 8.442
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.115,
+   "gainDb": -26.225,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 8.697
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.466,
+   "gainDb": -17.969,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 8.78
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 8.925
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.042,
+   "gainDb": -18.959,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 9.113
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.474,
+   "gainDb": -17.687,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 9.363
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 9.43
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.043,
+   "gainDb": -24.739,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 9.547
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.265,
+   "gainDb": -16.625,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 9.713
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.415,
+   "gainDb": -17.364,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 9.947
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 9.99
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.296,
+   "gainDb": -27.141,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 10.047
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.531,
+   "gainDb": -16.036,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 10.163
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.009,
+   "gainDb": -22.96,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 10.463
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.484,
+   "gainDb": -17.378,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 10.53
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 10.628
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.813,
+   "gainDb": -15.332,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 10.763
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.31,
+   "gainDb": -26.079,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 10.897
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.45,
+   "gainDb": -17.354,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 11.147
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -16.392,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 11.38
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 11.425
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.818,
+   "gainDb": -25.25,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 11.647
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.37,
+   "gainDb": -17.786,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 11.747
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -20.85,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 11.83
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -18.163,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 12.347
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.607,
+   "gainDb": -24.357,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 12.347
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 12.602
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.665,
+   "gainDb": -18.709,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 12.963
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.064,
+   "gainDb": -23.539,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 13.047
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.435,
+   "gainDb": -19.612,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 13.313
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -18.928,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 13.663
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 13.725
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.824,
+   "gainDb": -22.334,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 13.797
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -19.731,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 13.88
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.775,
+   "gainDb": -23.342,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 13.93
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.702,
+   "gainDb": -24.542,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 14.013
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.653,
+   "gainDb": -23.705,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 14.03
+  },
+  {
+   "fadeIn": 0.15,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 2.8,
+   "pan": -0.11,
+   "gainDb": -12.345,
+   "file": "assets/audio/doors/door_close.ogg",
+   "start": 14.05
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.561,
+   "gainDb": -23.962,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 14.113
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.441,
+   "gainDb": -24.251,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 14.197
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.398,
+   "gainDb": -24.924,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 14.23
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.347,
+   "gainDb": -24.504,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 14.28
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.238,
+   "gainDb": -24.818,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 14.363
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.43,
+   "gainDb": -18.975,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 14.397
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.216,
+   "gainDb": -25.389,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 14.397
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.187,
+   "gainDb": -25.121,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 14.43
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.121,
+   "gainDb": -25.37,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 14.497
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 14.508
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.073,
+   "gainDb": -25.689,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 14.547
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.089,
+   "gainDb": -25.62,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 14.563
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.449,
+   "gainDb": -18.429,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 14.597
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.027,
+   "gainDb": -25.81,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 14.663
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -20.709,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 14.68
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.165,
+   "gainDb": -17.488,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 15.063
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 15.155
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.218,
+   "gainDb": -15.762,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 15.547
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 15.737
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 16.298
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -16.138,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 16.63
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 16.897
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -15.12,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 17.247
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 17.482
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -15.682,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 17.663
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 17.99
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -16.078,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 18.18
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 18.473
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -16.659,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 18.647
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 18.963
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.318,
+   "gainDb": -6.101,
+   "file": "assets/audio/dog/dog_bark_02.ogg",
+   "start": 19.08
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.85,
+   "gainDb": -17.212,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 19.18
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 19.492
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.213,
+   "gainDb": -4.132,
+   "file": "assets/audio/dog/dog_bark_01.ogg",
+   "start": 20.18
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 20.775
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0.6,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.096,
+   "gainDb": -8.749,
+   "file": "assets/audio/dog/dog_whimper_01.ogg",
+   "start": 21.22
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 22.695
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 23.252
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 23.723
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 24.217
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 24.702
+  },
+  {
+   "fadeIn": 4,
+   "fadeOut": 1.2,
+   "loop": true,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -16,
+   "file": "assets/audio/ambience/wind_strong_loop.ogg",
+   "start": 25,
+   "end": 36.4,
+   "trimEnd": 34,
+   "env": [
+    [
+     25,
+     -8
+    ],
+    [
+     30,
+     -2
+    ],
+    [
+     34,
+     0
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 25.187
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 25.678
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -2.5,
+   "file": "assets/audio/bells/church_bell_tolls.ogg",
+   "start": 25.96,
+   "lowpass": 6500
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 26.17
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 26.668
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.079,
+   "gainDb": -27.175,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 26.73
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 27.168
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.638,
+   "gainDb": -3.851,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 27.23
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.143,
+   "gainDb": -26.196,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 27.38
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 27.668
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.638,
+   "gainDb": -3.988,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 27.737
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.225,
+   "gainDb": -25.706,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 27.897
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 28.162
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -0.207,
+   "file": "assets/audio/doors/shutter_wood_slam_03.ogg",
+   "start": 28.238
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.309,
+   "gainDb": -25.076,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 28.297
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.39,
+   "gainDb": -25.01,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 28.597
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 28.653
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -1.583,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 28.811
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.467,
+   "gainDb": -24.722,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 28.813
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 29.145
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.638,
+   "gainDb": -2.98,
+   "file": "assets/audio/doors/shutter_wood_slam_02.ogg",
+   "start": 29.206
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.638,
+   "gainDb": -3.328,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 29.601
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 29.647
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -1.084,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 30.024
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 30.157
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -2.275,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 30.584
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 30.673
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -3.623,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 31.017
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 31.188
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -2.8,
+   "file": "assets/audio/doors/shutter_wood_slam_04.ogg",
+   "start": 31.579
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 31.707
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -4.877,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 32.104
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 32.222
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -5.16,
+   "file": "assets/audio/doors/shutter_wood_slam_02.ogg",
+   "start": 32.533
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 32.708
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -6.705,
+   "file": "assets/audio/doors/shutter_wood_slam_02.ogg",
+   "start": 33.11
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_01.ogg",
+   "start": 33.158
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -20.6,
+   "file": "assets/audio/footsteps/footstep_snow_06.ogg",
+   "start": 33.585
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -6.153,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 33.689
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -19.4,
+   "file": "assets/audio/footsteps/footstep_snow_05.ogg",
+   "start": 34.003
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -8.211,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 34.145
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -21.2,
+   "file": "assets/audio/footsteps/footstep_snow_04.ogg",
+   "start": 34.382
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -8.356,
+   "file": "assets/audio/doors/shutter_wood_slam_04.ogg",
+   "start": 34.574
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0.5,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.15,
+   "gainDb": -9,
+   "file": "assets/audio/doors/door_creak_open_short.ogg",
+   "start": 34.75
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -20,
+   "file": "assets/audio/footsteps/footstep_snow_03.ogg",
+   "start": 34.77
+  },
+  {
+   "fadeIn": 1.4,
+   "fadeOut": 1.6,
+   "loop": true,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -13,
+   "file": "assets/audio/fire/fireplace_crackle_loop.ogg",
+   "start": 35,
+   "end": 46,
+   "trimEnd": 23.5,
+   "env": [
+    [
+     35,
+     -8
+    ],
+    [
+     37,
+     0
+    ],
+    [
+     41.5,
+     0
+    ],
+    [
+     44.5,
+     -8
+    ],
+    [
+     46,
+     -14
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.62,
+   "gainDb": -9.745,
+   "file": "assets/audio/doors/shutter_wood_slam_01.ogg",
+   "start": 35.042
+  },
+  {
+   "fadeIn": 1.5,
+   "fadeOut": 0,
+   "loop": true,
+   "trimStart": 7,
+   "pan": 0,
+   "gainDb": -22,
+   "file": "assets/audio/ambience/wind_cold_loop.ogg",
+   "start": 35.2,
+   "end": 57,
+   "trimEnd": 30,
+   "lowpass": 520,
+   "env": [
+    [
+     35.2,
+     0
+    ],
+    [
+     44,
+     0
+    ],
+    [
+     46.5,
+     3
+    ],
+    [
+     50,
+     3
+    ],
+    [
+     54,
+     1
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.8,
+   "file": "assets/audio/footsteps/footstep_snow_02.ogg",
+   "start": 35.355
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.574,
+   "gainDb": -14.65,
+   "file": "assets/audio/doors/shutter_wood_slam_01.ogg",
+   "start": 35.605,
+   "lowpass": 700
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -17.6,
+   "file": "assets/audio/footsteps/footstep_wood_01.ogg",
+   "start": 35.878
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -14.7,
+   "file": "assets/audio/doors/shutter_wood_close_02.ogg",
+   "start": 36.114,
+   "lowpass": 700
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -16.4,
+   "file": "assets/audio/footsteps/footstep_wood_06.ogg",
+   "start": 36.29
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -14.221,
+   "file": "assets/audio/doors/shutter_wood_slam_03.ogg",
+   "start": 36.636,
+   "lowpass": 700
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -18.2,
+   "file": "assets/audio/footsteps/footstep_wood_05.ogg",
+   "start": 36.688
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -17,
+   "file": "assets/audio/footsteps/footstep_wood_04.ogg",
+   "start": 37.077
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -16.783,
+   "file": "assets/audio/doors/shutter_wood_slam_03.ogg",
+   "start": 37.186,
+   "lowpass": 700
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -15.8,
+   "file": "assets/audio/footsteps/footstep_wood_03.ogg",
+   "start": 37.538
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.637,
+   "gainDb": -17.057,
+   "file": "assets/audio/doors/shutter_wood_close_01.ogg",
+   "start": 37.607,
+   "lowpass": 700
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.05,
+   "gainDb": -8,
+   "file": "assets/audio/props/key_placed_on_wood_01.ogg",
+   "start": 38.1
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0.2,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.1,
+   "gainDb": -22,
+   "file": "assets/audio/props/key_placed_on_wood_03.ogg",
+   "start": 39.33,
+   "trimEnd": 0.5
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -17.6,
+   "file": "assets/audio/footsteps/footstep_wood_02.ogg",
+   "start": 40.338
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -16.4,
+   "file": "assets/audio/footsteps/footstep_wood_01.ogg",
+   "start": 40.84
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.2,
+   "file": "assets/audio/footsteps/footstep_wood_06.ogg",
+   "start": 41.257
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -15,
+   "file": "assets/audio/footsteps/footstep_stairs_05.ogg",
+   "start": 41.965
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -13.8,
+   "file": "assets/audio/footsteps/footstep_stairs_04.ogg",
+   "start": 42.575
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -15.6,
+   "file": "assets/audio/footsteps/footstep_stairs_03.ogg",
+   "start": 43.072
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -14.4,
+   "file": "assets/audio/footsteps/footstep_stairs_02.ogg",
+   "start": 43.51
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -16.2,
+   "file": "assets/audio/footsteps/footstep_stairs_01.ogg",
+   "start": 43.917
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -15,
+   "file": "assets/audio/footsteps/footstep_stairs_06.ogg",
+   "start": 44.302
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -15.8,
+   "file": "assets/audio/footsteps/footstep_wood_05.ogg",
+   "start": 44.673
+  },
+  {
+   "fadeIn": 1.5,
+   "fadeOut": 0,
+   "loop": true,
+   "trimStart": 9,
+   "pan": 0,
+   "gainDb": -15,
+   "file": "assets/audio/fire/fireplace_crackle_loop.ogg",
+   "start": 44.8,
+   "end": 57,
+   "trimEnd": 23.5,
+   "env": [
+    [
+     44.8,
+     -6
+    ],
+    [
+     47,
+     0
+    ],
+    [
+     53.5,
+     -2
+    ],
+    [
+     55,
+     2
+    ],
+    [
+     56.6,
+     3
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -17.6,
+   "file": "assets/audio/footsteps/footstep_wood_04.ogg",
+   "start": 45.062
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -16.4,
+   "file": "assets/audio/footsteps/footstep_wood_03.ogg",
+   "start": 45.482
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -18.2,
+   "file": "assets/audio/footsteps/footstep_wood_02.ogg",
+   "start": 45.987
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -17,
+   "file": "assets/audio/footsteps/footstep_wood_01.ogg",
+   "start": 46.563
+  },
+  {
+   "fadeIn": 2.5,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0,
+   "gainDb": -6,
+   "file": "assets/audio/impacts/sub_rumble_swell.ogg",
+   "start": 47.2,
+   "env": [
+    [
+     47.2,
+     -14
+    ],
+    [
+     50,
+     -9
+    ],
+    [
+     53,
+     -3
+    ],
+    [
+     55,
+     0
+    ],
+    [
+     57,
+     1
+    ]
+   ]
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -15.8,
+   "file": "assets/audio/footsteps/footstep_wood_06.ogg",
+   "start": 47.212
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.06,
+   "gainDb": -17.6,
+   "file": "assets/audio/footsteps/footstep_wood_05.ogg",
+   "start": 47.943
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.06,
+   "gainDb": -16.4,
+   "file": "assets/audio/footsteps/footstep_wood_04.ogg",
+   "start": 48.867
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": -0.15,
+   "gainDb": -11,
+   "file": "assets/audio/impacts/whoosh_01.ogg",
+   "start": 54.95
+  },
+  {
+   "fadeIn": 0,
+   "fadeOut": 0,
+   "loop": false,
+   "trimStart": 0,
+   "pan": 0.1,
+   "gainDb": -15,
+   "file": "assets/audio/impacts/whoosh_02.ogg",
+   "start": 55.85
+  }
+ ]
+}

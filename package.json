@@ -1,0 +1,26 @@
+{
+  "name": "soundness_main",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Olumide211/Soundness_main.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Olumide211/Soundness_main/issues"
+  },
+  "homepage": "https://github.com/Olumide211/Soundness_main#readme",
+  "dependencies": {
+    "n8ao": "^2.1.1",
+    "postprocessing": "^6.36.4",
+    "puppeteer-core": "^26.0.0",
+    "three": "^0.170.0"
+  }
+}
